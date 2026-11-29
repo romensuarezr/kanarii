@@ -12,7 +12,7 @@
 | T-175 | Mensajería Privada 1-a-1 MVP + Canal Oficial Admin/Equipo y CTAs en Tarjetas/Pasaportes | L | ⬜ Pendiente | T-172, T-173, T-174 | `.agents/tasks/task-175.md` |
 | T-176 | Edición Modular por Tarjetas y Toggle "Vista Pública" en Perfil/Ficha (+ fix `FichaReadOnly`) | M | ⬜ Pendiente | — | `.agents/tasks/task-176.md` |
 | T-177 | Recalibración de Sinergias (Techo Exprés) y Rediseño de "Mejorar Sinergias" | M | ⬜ Pendiente | T-173 | `.agents/tasks/task-177.md` |
-| T-178 | Fix Activación y Portal de Módulos de Nodo (Z-Index Portal & Persistencia Firestore) | S | ⬜ Pendiente | T-174 | `.agents/tasks/task-178.md` |
+| T-178 | Fix Activación y Portal de Módulos de Nodo (Z-Index Portal & Persistencia Firestore) | S | ✅ Hecho | T-174 | `.agents/tasks/_archived/task-178.md` |
 
 ## Régimen Operativo del Sprint
 > Sellado en el planning tras aprobación humana explícita del operador (Régimen A).
