@@ -201,6 +201,9 @@ export function DashboardView() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [isPassportOpen, setIsPassportOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [showImproveGuide, setShowImproveGuide] = useState(false);
+
+  const hasBirthDate = !!(userFicha?.datosPersona?.fechaNacimiento || userFicha?.datosOnboarding?.fechaNacimiento);
 
   const todayKin = useMemo(() => kinDeHoy(), []);
 
@@ -455,13 +458,82 @@ export function DashboardView() {
             </button>
             <button
               type="button"
-              onClick={() => navigate('/ficha?edit=1')}
-              className="inline-flex items-center gap-1.5 pb-1.5 -mb-[11px] border-b-2 border-transparent text-stone-500 hover:text-forest-deep transition-colors cursor-pointer"
+              onClick={() => setShowImproveGuide(prev => !prev)}
+              className={`inline-flex items-center gap-1.5 pb-1.5 -mb-[11px] border-b-2 transition-colors cursor-pointer ${
+                showImproveGuide
+                  ? 'border-forest-deep text-forest-deep font-bold'
+                  : 'border-transparent text-stone-500 hover:text-forest-deep'
+              }`}
             >
               <Sparkles size={14} />
               <span>{t('search.tabs.improveSynergies')}</span>
             </button>
           </div>
+
+          {showImproveGuide && (
+            <div className="bg-bg-surface border border-border rounded-3xl p-5 sm:p-6 shadow-2xs space-y-4 animate-in fade-in duration-200">
+              <div className="flex items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <Sparkles className="w-4 h-4 text-forest-mid" />
+                    <h3 className="text-base font-serif font-bold text-text-strong">
+                      {!hasBirthDate ? t('search.improveGuide.expressTitle') : t('search.improveGuide.completeTitle')}
+                    </h3>
+                    <span className={`px-2.5 py-0.5 rounded-full text-xs font-semibold border ${
+                      !hasBirthDate
+                        ? 'bg-sand-medium text-text-strong border-border'
+                        : 'bg-status-success-bg text-status-success-text border-status-success-text/20'
+                    }`}>
+                      {!hasBirthDate ? t('search.improveGuide.expressBadge') : t('search.improveGuide.completeBadge')}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-sm text-text-muted leading-relaxed">
+                    {!hasBirthDate ? t('search.improveGuide.expressDesc') : t('search.improveGuide.completeDesc')}
+                  </p>
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setShowImproveGuide(false)}
+                  className="p-1 text-stone-400 hover:text-text-strong cursor-pointer shrink-0"
+                  aria-label={t('search.improveGuide.close')}
+                >
+                  <X size={16} />
+                </button>
+              </div>
+
+              {hasBirthDate && (
+                <ul className="space-y-1.5 text-xs text-text-ink/80 list-disc list-inside">
+                  <li>{t('search.improveGuide.completeTip1')}</li>
+                  <li>{t('search.improveGuide.completeTip2')}</li>
+                  <li>{t('search.improveGuide.completeTip3')}</li>
+                </ul>
+              )}
+
+              <div className="pt-2">
+                {!hasBirthDate ? (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/ficha?edit=1')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-forest-deep text-white hover:bg-forest-mid transition-all shadow-2xs cursor-pointer"
+                  >
+                    <Sparkles className="w-3.5 h-3.5" />
+                    <span>{t('search.improveGuide.expressCta')}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => navigate('/perfil')}
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-bold bg-forest-deep text-white hover:bg-forest-mid transition-all shadow-2xs cursor-pointer"
+                  >
+                    <span>{t('search.improveGuide.completeCta')}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </button>
+                )}
+              </div>
+            </div>
+          )}
 
           {searchMode === 'advanced' && (
             <div className="bg-bg-surface border border-border rounded-3xl p-4 sm:p-5 shadow-2xs space-y-4">

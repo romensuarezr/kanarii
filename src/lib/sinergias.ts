@@ -141,23 +141,28 @@ export function calcularSinergia(
 
   const isSameIsland = !!(userIsland && targetIsland && userIsland === targetIsland);
 
-  let score = 50; // Base score
+  const userBirth = getBirthDate(userFicha);
+  const targetBirth = getBirthDate(targetFicha);
+  const isExpress = !targetBirth;
+  const isSelfExpress = !userBirth;
+  const isExpressMatch = isExpress || isSelfExpress;
+
+  // Calibración determinista (T-177): perfiles exprés parten de base 25 y techo estricto ≤ 48-50%.
+  // Perfiles completos parten de base 35 y superan el 70% solo con coincidencia real HD o Kin.
+  let score = isExpressMatch ? 25 : 35;
   const keyReasons: string[] = [];
 
   // 1. Ubicación insular
   if (isSameIsland && userIsland) {
-    score += 18;
+    score += isExpressMatch ? 10 : 12;
     keyReasons.push(`Misma isla: ${userIsland} 🌴`);
   } else if (targetIsland) {
-    score += 6;
+    score += isExpressMatch ? 4 : 5;
     keyReasons.push(`Ubicación: ${targetIsland} 🌊`);
   }
 
   // 2. Kin Maya
   let kinMayaRelation: SynergyMatch['kinMayaRelation'] | undefined;
-  const userBirth = getBirthDate(userFicha);
-  const targetBirth = getBirthDate(targetFicha);
-  const isExpress = !targetBirth;
 
   if (isExpress) {
     keyReasons.push('Perfil Exprés: Conexión por habilidades y propósito mutuo');
@@ -296,17 +301,17 @@ export function calcularSinergia(
     }
 
     if (complementaryOfferings.length > 0) {
-      score += Math.min(16, complementaryOfferings.length * 8);
+      score += isExpressMatch ? Math.min(6, complementaryOfferings.length * 3) : Math.min(10, complementaryOfferings.length * 5);
       keyReasons.push(`Ofrece: ${complementaryOfferings[0]} (lo que tú buscas)`);
     }
 
     if (complementaryNeeds.length > 0) {
-      score += Math.min(16, complementaryNeeds.length * 8);
+      score += isExpressMatch ? Math.min(6, complementaryNeeds.length * 3) : Math.min(10, complementaryNeeds.length * 5);
       keyReasons.push(`Busca: ${complementaryNeeds[0]} (lo que tú ofreces)`);
     }
 
     if (sharedSaberes.length > 0) {
-      score += 6;
+      score += isExpressMatch ? 3 : 5;
       keyReasons.push(`Saberes comunes: ${sharedSaberes.slice(0, 2).join(', ')}`);
     }
 
@@ -322,8 +327,23 @@ export function calcularSinergia(
     keyReasons.push('Potencial de colaboración y aprendizaje mutuo');
   }
 
-  // Acotar la puntuación determinista entre 35 y 98
-  const finalScore = Math.min(98, Math.max(35, score));
+  // Acotar la puntuación determinista respetando los criterios de calibración (T-177)
+  let finalScore: number;
+  if (isExpressMatch) {
+    // Techo estricto: perfiles exprés nunca superan el 50% de afinidad
+    finalScore = Math.min(48, Math.max(25, score));
+  } else {
+    // Perfiles con Manual Galáctico completo:
+    // Puntuaciones superiores al 70% exigen coincidencia real de Kines o canales HD electromagnéticos
+    const hasDeepSynergy =
+      (kinMayaRelation && ['analogo', 'oculto', 'antipoda', 'mismaTreceOndas', 'mismoSello'].includes(kinMayaRelation.tipo)) ||
+      (humanDesignRelation && humanDesignRelation.electromagneticChannelsCount > 0);
+
+    if (!hasDeepSynergy && score > 70) {
+      score = 68;
+    }
+    finalScore = Math.min(98, Math.max(35, score));
+  }
 
   return {
     score: finalScore,
