@@ -6,6 +6,8 @@ import { getUserFicha, getTriadaFromFicha, Ficha, getAppUserDoc } from '../../li
 import PasaporteVisual from './PasaporteVisual';
 import { calcularKin } from '../../lib/kinMaya';
 import { useTranslation } from 'react-i18next';
+import { useAuth } from '../../contexts/AuthContext';
+import { useMessages } from '../../contexts/MessagesContext';
 
 export interface PasaporteModalProps {
   userId: string | null;
@@ -157,6 +159,8 @@ const DEMO_PASAPORTES: Record<string, { ficha: Ficha; user: any }> = {
 export function PasaporteModal({ userId, isOpen, onClose }: PasaporteModalProps) {
   const { t } = useTranslation('passport');
   const navigate = useNavigate();
+  const { user } = useAuth();
+  const { openConversation } = useMessages();
 
   const [ficha, setFicha] = useState<Ficha | null>(null);
   const [userDoc, setUserDoc] = useState<any | null>(null);
@@ -323,6 +327,18 @@ export function PasaporteModal({ userId, isOpen, onClose }: PasaporteModalProps)
                 <PasaporteVisual
                   user={mappedUser}
                   privacidad={ficha?.privacidad}
+                  connectionStatus={user?.uid === userId ? 'self' : undefined}
+                  onSendMessage={
+                    userId && user?.uid !== userId
+                      ? () => {
+                          openConversation(userId, {
+                            displayName: mappedUser.name,
+                            photoURL: mappedUser.avatarUrl,
+                          });
+                          onClose();
+                        }
+                      : undefined
+                  }
                 />
               </div>
             )}

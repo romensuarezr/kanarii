@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { MapPin, ArrowRight, Sparkles, User, HeartHandshake, UserPlus } from 'lucide-react';
+import { MapPin, ArrowRight, Sparkles, User, HeartHandshake, UserPlus, MessageSquare } from 'lucide-react';
 import { ContactActions } from '../perfil/ContactActions';
 import { useTranslation } from 'react-i18next';
 import { ConnectModal } from '../sinergias/ConnectModal';
 import { normalizeMembershipType } from '../../lib/services/members';
+import { useMessages } from '../../contexts/MessagesContext';
 
 const MEMBERSHIP_LABELS: Record<string, string> = {
   custodian: 'Custodio',
@@ -50,8 +51,9 @@ export function MemberCard({
   onOpenPassport,
   className = '',
 }: MemberCardProps) {
-  const { t } = useTranslation(['passport', 'dashboard']);
+  const { t } = useTranslation(['passport', 'dashboard', 'messages']);
   const [isConnectOpen, setIsConnectOpen] = useState(false);
+  const { openConversation } = useMessages();
 
   const initial = name ? name.trim().charAt(0).toUpperCase() : 'M';
 
@@ -218,6 +220,23 @@ export function MemberCard({
           >
             <UserPlus size={11} />
             <span>{t('dashboard:card.connect', { defaultValue: 'Conectar' })}</span>
+          </button>
+
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              openConversation(id, {
+                displayName: name,
+                photoURL: photoUrl,
+                headline: displayHeadline || membershipLabel || role,
+              });
+            }}
+            title={t('messages:sendMessage', { defaultValue: 'Enviar mensaje' })}
+            aria-label={t('messages:sendMessage', { defaultValue: 'Enviar mensaje' })}
+            className="p-1.5 rounded-xl bg-sand-light hover:bg-forest-deep/10 text-forest-deep border border-border transition-colors cursor-pointer"
+          >
+            <MessageSquare size={12} />
           </button>
 
           {phone ? (

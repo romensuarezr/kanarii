@@ -1,10 +1,8 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { Bell, MessageSquare } from 'lucide-react';
-import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
-import { useAuth } from '../../contexts/AuthContext';
 import { useNotificationCenter } from '../../hooks/useNotificationCenter';
-import { listenUserConversations } from '../../lib/services/messages';
+import { useMessages } from '../../contexts/MessagesContext';
 import { UserAvatarMenu } from './UserAvatarMenu';
 import { NotificationsDrawer } from '../notifications/NotificationsDrawer';
 
@@ -22,38 +20,16 @@ export function GlobalQuickIcons({
   onOpenMessages,
 }: GlobalQuickIconsProps) {
   const { t } = useTranslation('notifications');
-  const { user } = useAuth();
-  const navigate = useNavigate();
   const { unreadCount } = useNotificationCenter();
+  const { unreadMessagesCount, openDrawer } = useMessages();
 
   const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
-  const [unreadMessagesCount, setUnreadMessagesCount] = useState<number>(0);
-
-  // Escuchar conversaciones 1-a-1 reactivamente para el badge de mensajes no leídos
-  useEffect(() => {
-    if (!user?.uid) {
-      setUnreadMessagesCount(0);
-      return;
-    }
-
-    const unsubscribe = listenUserConversations(user.uid, (conversations) => {
-      let count = 0;
-      for (const conv of conversations) {
-        if (conv.unreadCount && typeof conv.unreadCount[user.uid] === 'number') {
-          count += conv.unreadCount[user.uid];
-        }
-      }
-      setUnreadMessagesCount(count);
-    });
-
-    return () => unsubscribe();
-  }, [user?.uid]);
 
   const handleMessagesClick = () => {
     if (onOpenMessages) {
       onOpenMessages();
     } else {
-      navigate('/mensajes');
+      openDrawer();
     }
   };
 

@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Search, Filter, RefreshCw, UserMinus, Clock } from 'lucide-react';
+import { Search, Filter, RefreshCw, UserMinus, Clock, MessageSquare } from 'lucide-react';
 import {
   CommunityMember,
   FeedbackSalida,
@@ -12,6 +12,7 @@ import {
   updateCommunityMemberAccess,
 } from '../../../lib/appService';
 import { useToast } from '../../../hooks/useToast';
+import { useMessages } from '../../../contexts/MessagesContext';
 
 interface ComunidadSubTabProps {
   members: CommunityMember[];
@@ -47,12 +48,13 @@ export default function ComunidadSubTab({
   currentCommunityId,
   appUserId,
 }: ComunidadSubTabProps) {
-  const { t } = useTranslation(['admin', 'common']);
+  const { t } = useTranslation(['admin', 'common', 'messages']);
   const [searchTerm, setSearchTerm] = useState('');
   const [roleFilter, setRoleFilter] = useState<'todos' | MembershipType>('todos');
   const [bajas, setBajas] = useState<FeedbackSalida[]>([]);
   const [updatingUserId, setUpdatingUserId] = useState<string | null>(null);
   const toast = useToast();
+  const { openConversation } = useMessages();
 
   useEffect(() => {
     if (!currentCommunityId) return;
@@ -220,6 +222,16 @@ export default function ComunidadSubTab({
                           >
                             <Search className="w-4 h-4" />
                           </button>
+                          {member.userId !== appUserId && (
+                            <button
+                              onClick={() => openConversation(member.userId, { displayName: member.nombre, photoURL: (member as any).photoURL || (member as any).foto || '' })}
+                              className="p-2 hover:bg-forest-deep/10 text-stone-400 hover:text-forest-deep rounded-lg transition-all"
+                              title={t('messages:sendMessage', { defaultValue: 'Enviar mensaje' })}
+                              aria-label={t('messages:sendMessage', { defaultValue: 'Enviar mensaje' })}
+                            >
+                              <MessageSquare className="w-4 h-4" />
+                            </button>
+                          )}
                           {member.userId !== appUserId && (
                             <button
                               onClick={() => onExpelMember(member)}

@@ -110,9 +110,17 @@ export async function sendChatMessage(
     createdAt: serverTimestamp(),
   });
 
-  // 2. Extraer receptor a partir del pairId
-  const parts = pairId.split('_');
-  const receiverId = parts[0] === senderId ? parts[1] : parts[0];
+  // 2. Extraer receptor a partir del documento de conversación o del pairId (soportando UIDs con '_')
+  let receiverId = '';
+  if (pairId.startsWith(`${senderId}_`)) {
+    receiverId = pairId.slice(senderId.length + 1);
+  } else if (pairId.endsWith(`_${senderId}`)) {
+    receiverId = pairId.slice(0, pairId.length - senderId.length - 1);
+  } else {
+    const convSnap = await getDoc(convRef);
+    const participants = (convSnap.data()?.participants as string[] | undefined) || [];
+    receiverId = participants.find((uid) => uid !== senderId) || '';
+  }
 
   // 3. Actualizar metadata de conversación
   const updatePayload: Record<string, any> = {
