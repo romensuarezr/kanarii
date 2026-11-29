@@ -2,6 +2,13 @@
 
 Solo contiene trabajo pendiente REAL. Lo marcado ✅ ya está implementado.
 
+## 🟡 En curso (Sprint 35)
+- [ ] [ALTO] **T-172**: Fundación Backend y Reglas: Notificaciones globales (`/users/{uid}/notifications`), Anuncios Admin (`/system_announcements`), Mensajería 1-a-1 (`/conversations/{pairId}`) y `residencias`.
+- [ ] [MEDIO] **T-173**: Datos Demo Realistas (Mixtos HD/Manual Galáctico + Express T-112, Nodos Completos y Sinergias).
+- [ ] [MEDIO] **T-174**: Hub de 3 Iconos (Perfil, Notificaciones, Mensajes) + Centro de Notificaciones Operativo y Emisor Admin.
+- [ ] [ALTO] **T-175**: Mensajería Privada 1-a-1 MVP + Canal Oficial Admin/Equipo y CTAs en Tarjetas/Pasaportes.
+- [ ] [MEDIO] **T-176**: Edición Modular por Tarjetas y Toggle "Vista Pública" en Perfil/Ficha (+ fix `FichaReadOnly`).
+
 ## ✅ COMPLETADO (última verificación)
 - [x] Interacción detallada Marketplace (ServicioDetailModal implementado)
 - [x] Normalización lowercase en códigos invitación
