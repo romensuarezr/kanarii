@@ -550,13 +550,77 @@ export interface PresenciaParticipante {
 
 export interface NotificacionKanarii {
   id: string;
-  tipo: 'mencion_tablon' | 'propuesta_nueva' | 'tarea_asignada' | 'conexion_sinergia';
+  tipo: 'mencion_tablon' | 'propuesta_nueva' | 'tarea_asignada' | 'conexion_sinergia' | 'sistema' | 'mensaje_directo';
   referenciaId: string; // id del post, propuesta o tarea
   leida: boolean;
   creadaAt: any; // Timestamp de Firestore
   meta?: {
     autorNombre: string;
     excerpt: string; // Primeras palabras del elemento
+    url?: string;
   };
+}
+
+export interface UserNotification {
+  id: string;
+  userId: string;
+  senderId?: string;
+  senderName?: string;
+  senderPhotoURL?: string;
+  type: 'connection_request' | 'connection_accepted' | 'mention' | 'task_assigned' | 'proposal_update' | 'system';
+  title?: string;
+  body: string;
+  linkUrl?: string;
+  leida: boolean;
+  createdAt: any;
+  meta?: Record<string, any>;
+}
+
+export interface SystemAnnouncement {
+  id: string;
+  title: string;
+  body: string;
+  type?: 'update' | 'maintenance' | 'feature' | 'info';
+  channel?: 'notifications' | 'messages' | 'both';
+  linkUrl?: string;
+  createdAt: any;
+  expiresAt?: any;
+  createdBy?: string;
+  authorName?: string;
+  isDemo?: boolean;
+}
+
+export interface AnnouncementUserState {
+  id: string; // announcementId
+  isRead: boolean;
+  readAt?: any;
+}
+
+export interface DirectConversation {
+  id: string; // pairId (ej: 'uid1_uid2' ordenado)
+  pairId: string;
+  participants: [string, string];
+  participantProfiles?: Record<string, {
+    displayName?: string;
+    photoURL?: string;
+    headline?: string;
+  }>;
+  lastMessage?: string;
+  lastMessageSenderId?: string;
+  unreadCount?: Record<string, number>;
+  updatedAt: any;
+  createdAt?: any;
+  isDemo?: boolean;
+}
+
+export interface ChatMessage {
+  id: string;
+  conversationId: string;
+  senderId: string;
+  senderName?: string;
+  senderPhotoURL?: string;
+  text: string;
+  createdAt: any;
+  isDemo?: boolean;
 }
 

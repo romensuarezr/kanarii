@@ -1,0 +1,13 @@
+{
+  "title": "Messages",
+  "empty": "No conversations yet",
+  "emptyDescription": "Connect with network members or tribe mates to start a conversation.",
+  "officialChannelTitle": "Kanarii Official · Team & Updates",
+  "officialChannelSubtitle": "Official news and announcements feed",
+  "placeholderInput": "Write a message...",
+  "send": "Send",
+  "online": "Online",
+  "typing": "Typing...",
+  "searchContacts": "Search conversations...",
+  "newConversation": "New message"
+}

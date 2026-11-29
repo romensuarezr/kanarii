@@ -1,0 +1,18 @@
+{
+  "title": "Notifications",
+  "markAllAsRead": "Mark all as read",
+  "empty": "No pending notifications",
+  "emptyDescription": "When you receive messages, connection requests, or community updates, they will appear here.",
+  "filterAll": "All",
+  "filterUnread": "Unread",
+  "filterSystem": "Platform",
+  "filterConnections": "Connections",
+  "types": {
+    "connection_request": "Connection request",
+    "connection_accepted": "Connection accepted",
+    "mencion_tablon": "Board mention",
+    "propuesta_nueva": "New sociocratic proposal",
+    "tarea_asignada": "Assigned task",
+    "sistema": "Official notice"
+  }
+}

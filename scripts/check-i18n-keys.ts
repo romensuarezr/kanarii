@@ -8,8 +8,8 @@ interface ParityIssue {
 }
 
 const LOCALES_DIR = path.join(process.cwd(), 'src', 'locales');
-const NAMESPACES = ['common', 'welcome', 'auth', 'communities', 'passport'];
-const CRITICAL_NAMESPACES = ['welcome', 'passport'];
+const NAMESPACES = ['common', 'welcome', 'auth', 'communities', 'passport', 'astrology', 'dashboard', 'events', 'governance', 'projects', 'marketplace', 'admin', 'settings', 'notifications', 'messages'];
+const CRITICAL_NAMESPACES = ['welcome', 'passport', 'notifications', 'messages'];
 
 function getKeys(obj: any, prefix = ''): string[] {
   let keys: string[] = [];
