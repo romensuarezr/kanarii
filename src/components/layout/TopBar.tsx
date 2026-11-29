@@ -1,5 +1,5 @@
 import { useTopBar } from '../../contexts/TopBarContext';
-import { UserAvatarMenu } from './UserAvatarMenu';
+import { GlobalQuickIcons } from './GlobalQuickIcons';
 
 export function TopBar() {
   const { topBarState } = useTopBar();
@@ -21,7 +21,7 @@ export function TopBar() {
         )}
       </div>
 
-      {/* Zona Derecha: Actions Slot (a la izquierda del avatar) + Separador + UserAvatarMenu */}
+      {/* Zona Derecha: Actions Slot (a la izquierda) + Separador + Hub 3 Iconos */}
       <div className="flex items-center shrink-0 ml-auto gap-1 sm:gap-2">
         {topBarState.actions && (
           <div className="flex items-center gap-2">
@@ -33,7 +33,7 @@ export function TopBar() {
           <div className="h-5 w-px bg-border mx-2 sm:mx-3 shrink-0" />
         )}
 
-        <UserAvatarMenu />
+        <GlobalQuickIcons variant="header" />
       </div>
     </header>
   );

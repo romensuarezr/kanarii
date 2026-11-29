@@ -19,9 +19,11 @@ import {
   Handshake,
   Layers,
   Plus,
+  Bell,
 } from 'lucide-react';
 import { CreateNewModal } from './CreateNewModal';
 import { NodeModulesModal } from './NodeModulesModal';
+import { NotificationsDrawer } from './notifications/NotificationsDrawer';
 import { useNodeModules } from '../hooks/useNodeModules';
 import { NodeModuleId } from '../lib/services/_types';
 import { useAuth } from '../contexts/AuthContext';
@@ -29,6 +31,7 @@ import { useComunidad } from '../contexts/ComunidadContext';
 import { SyncIndicator } from './ui/SyncIndicator';
 import { useAcuerdosBadge } from '../hooks/useAcuerdosBadge';
 import { useNotificaciones } from '../hooks/useNotificaciones';
+import { useNotificationCenter } from '../hooks/useNotificationCenter';
 import { useTranslation } from 'react-i18next';
 
 interface BottomNavItem {
@@ -50,9 +53,11 @@ export function BottomNav() {
   const [isMoreMenuOpen, setIsMoreMenuOpen] = useState(false);
   const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
   const [isModulesModalOpen, setIsModulesModalOpen] = useState(false);
+  const [isNotificationsOpen, setIsNotificationsOpen] = useState(false);
   const { isModuleEnabled } = useNodeModules(comunidad);
   const { acuerdosPendingCount, acuerdosSolicitanteCount } = useAcuerdosBadge();
   const { unreadCount } = useNotificaciones(comunidad?.id, appUser?.uid);
+  const { unreadCount: centerUnreadCount } = useNotificationCenter();
 
   const isAdmin = appUser?.role === 'admin';
   const isCommunityAdmin = !!(isAdmin || (comunidad?.adminUids && Array.isArray(comunidad.adminUids) && comunidad.adminUids.includes(appUser?.uid || '')));
@@ -99,6 +104,19 @@ export function BottomNav() {
   ];
 
   const networkMoreItems: BottomNavItem[] = [
+    {
+      label: 'Notificaciones',
+      labelKey: 'nav.notifications',
+      href: '#notifications',
+      icon: Bell,
+      badge: centerUnreadCount > 0 ? centerUnreadCount : undefined,
+    },
+    {
+      label: 'Mensajes',
+      labelKey: 'nav.messages',
+      href: '/mensajes',
+      icon: MessageSquare,
+    },
     {
       label: 'Residencias & Estancias',
       labelKey: 'nav.residencies',
@@ -203,6 +221,10 @@ export function BottomNav() {
 
   const handleNav = (href: string, label?: string) => {
     setIsMoreMenuOpen(false);
+    if (href === '#notifications') {
+      setIsNotificationsOpen(true);
+      return;
+    }
     if (label === 'Soberanía / Almacén' || href === '/soberania') {
       navigate(href, {
         state: (acuerdosPendingCount > 0 || acuerdosSolicitanteCount > 0)
@@ -446,6 +468,11 @@ export function BottomNav() {
         isOpen={isModulesModalOpen}
         onClose={() => setIsModulesModalOpen(false)}
         comunidad={comunidad}
+      />
+
+      <NotificationsDrawer
+        isOpen={isNotificationsOpen}
+        onClose={() => setIsNotificationsOpen(false)}
       />
     </>
   );

@@ -14,5 +14,11 @@
     "propuesta_nueva": "New sociocratic proposal",
     "tarea_asignada": "Assigned task",
     "sistema": "Official notice"
-  }
+  },
+  "close": "Close",
+  "viewDetails": "View details",
+  "justNow": "Just now",
+  "yesterday": "Yesterday",
+  "unreadAriaLabel": "Unread",
+  "messagesTitle": "Private messages"
 }

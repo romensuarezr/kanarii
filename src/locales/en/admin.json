@@ -239,5 +239,37 @@
       "confirmRejectBtn": "Confirm rejection",
       "cancelBtn": "Cancel"
     }
+  },
+  "announcements": {
+    "sectionTitle": "Global Platform Announcements",
+    "sectionDesc": "Broadcast announcements, updates, and alerts instantly visible to the entire community.",
+    "newButton": "Broadcast Global Notice",
+    "modalTitle": "Broadcast System Announcement",
+    "modalSubtitle": "Will be sent instantly to the entire network without requiring manual action per member.",
+    "fieldTitle": "Notice title",
+    "fieldTitlePlaceholder": "Ex: New platform update / Island-wide gathering...",
+    "fieldBody": "Message or announcement",
+    "fieldBodyPlaceholder": "Describe the update or instruction for the community...",
+    "fieldType": "Notice type",
+    "types": {
+      "update": "Update / News",
+      "maintenance": "Maintenance",
+      "feature": "New Feature",
+      "info": "General Information"
+    },
+    "fieldChannel": "Broadcast channel",
+    "channels": {
+      "both": "Notifications Bell and Messages",
+      "notifications": "Notifications Bell Only",
+      "messages": "Direct Messages Only"
+    },
+    "fieldLink": "Optional link (Internal route or external URL)",
+    "fieldLinkPlaceholder": "Ex: /residencias or https://...",
+    "publishBtn": "Publish Notice to Network",
+    "publishing": "Publishing...",
+    "successToast": "Global notice published successfully to the entire network",
+    "errorToast": "Error publishing system announcement",
+    "recentAnnouncements": "Recent Broadcasts",
+    "noAnnouncements": "No global announcements broadcast recently."
   }
 }
