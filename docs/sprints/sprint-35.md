@@ -6,7 +6,7 @@
 ## Tareas
 | ID | Descripción | Tamaño | Estado | Dependencias | Task file |
 |---|---|---|---|---|---|
-| T-172 | Fundación Backend y Reglas: Notificaciones globales, Anuncios Admin, Mensajería 1-a-1 y `residencias` | M | ⬜ Pendiente | — | `.agents/tasks/task-172.md` |
+| T-172 | Fundación Backend y Reglas: Notificaciones globales, Anuncios Admin, Mensajería 1-a-1 y `residencias` | M | ✅ Hecho | — | `.agents/tasks/task-172.md` |
 | T-173 | Datos Demo Realistas (Mixtos HD/Manual Galáctico + Express T-112, Nodos Completos y Sinergias) | M | ⬜ Pendiente | T-172 | `.agents/tasks/task-173.md` |
 | T-174 | Hub de 3 Iconos (Perfil, Notificaciones, Mensajes) + Centro de Notificaciones Operativo y Emisor Admin | M | ⬜ Pendiente | T-172 | `.agents/tasks/task-174.md` |
 | T-175 | Mensajería Privada 1-a-1 MVP + Canal Oficial Admin/Equipo y CTAs en Tarjetas/Pasaportes | L | ⬜ Pendiente | T-172, T-173, T-174 | `.agents/tasks/task-175.md` |

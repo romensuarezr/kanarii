@@ -5,7 +5,7 @@
 - **Título**: Fundación Backend y Reglas: Notificaciones globales, Anuncios Admin, Mensajería 1-a-1 y `residencias`
 - **Sprint**: Sprint 35
 - **Tipo**: Arquitectura / Backend / Seguridad Firestore
-- **Estado**: 🟡 En curso
+- **Estado**: ✅ Completada
 - **Fecha inicio**: 2026-11-29
 
 ## Diseño macro aprobado en planning
