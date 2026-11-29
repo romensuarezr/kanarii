@@ -31,6 +31,8 @@ Este directorio contiene el registro de las decisiones de diseño arquitectónic
 | [ADR-023](ADR-023-design-tokens-paleta-semantica.md) | Sistema de Design Tokens y Paleta Semántica en @theme | Accepted | 2026-06-11 |
 | [ADR-025](ADR-025-migration-readiness-strategy.md) | Estrategia de Portabilidad y Migración a Stack Soberano | Accepted | 2026-07-31 |
 | [ADR-026](ADR-026-separacion-sdk-firebase-cliente-servidor.md) | Separación Estricta entre Firebase Client SDK y Firebase Admin SDK | Accepted | 2026-08-01 |
+| [ADR-027](ADR-027-apertura-publica-directorio-comunidades.md) | Apertura Pública del Directorio de Comunidades | Accepted | 2026-11-23 |
+| [ADR-028](ADR-028-mensajeria-privada-1-a-1.md) | Mensajería Privada 1-a-1 y Anuncios Globales de Plataforma | Accepted | 2026-11-29 |
 
 
 

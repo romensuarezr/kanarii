@@ -1,0 +1,18 @@
+{
+  "title": "Notificaciones",
+  "markAllAsRead": "Marcar todas como leídas",
+  "empty": "No tienes notificaciones pendientes",
+  "emptyDescription": "Cuando recibas mensajes, solicitudes de conexión o avisos de la comunidad aparecerán aquí.",
+  "filterAll": "Todas",
+  "filterUnread": "No leídas",
+  "filterSystem": "Plataforma",
+  "filterConnections": "Conexiones",
+  "types": {
+    "connection_request": "Solicitud de conexión",
+    "connection_accepted": "Conexión aceptada",
+    "mencion_tablon": "Mención en el tablón",
+    "propuesta_nueva": "Nueva propuesta sociocrática",
+    "tarea_asignada": "Tarea asignada",
+    "sistema": "Aviso oficial"
+  }
+}

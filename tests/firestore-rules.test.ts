@@ -39,6 +39,7 @@ async function runTests() {
     // Alice intenta leer y escribir su propio perfil
     const aliceDb = testEnv.authenticatedContext("alice").firestore();
     const bobDb = testEnv.authenticatedContext("bob").firestore();
+    const adminDb = testEnv.authenticatedContext("global-admin").firestore();
     const unauthDb = testEnv.unauthenticatedContext().firestore();
 
     // Alice crea su propio perfil sin rol admin (debe tener éxito)
@@ -112,6 +113,12 @@ async function runTests() {
         rol: "admin",
         userId: "alice",
         communityId: "comunidadA"
+      });
+
+      // Crear usuario global-admin en /users
+      await setDoc(doc(db, "users", "global-admin"), {
+        name: "Super Admin",
+        role: "admin"
       });
 
       // Bob es miembro normal de comunidadA
@@ -260,6 +267,127 @@ async function runTests() {
       })
     );
     console.log("✓ Validación de headline <= 45 chars en community_members y profiles");
+
+    // ==========================================
+    // SECCIÓN 7: ANUNCIOS GLOBALES, RESIDENCIAS Y CHAT 1-A-1
+    // ==========================================
+    console.log("\n--- Probando reglas de anuncios globales, residencias y chat 1-a-1 ---");
+
+    // Un usuario normal no puede publicar un anuncio global
+    await assertFails(
+      setDoc(doc(aliceDb, "system_announcements", "anuncio1"), {
+        title: "Actualización de prueba",
+        body: "Hola a todos",
+        createdAt: new Date().toISOString()
+      })
+    );
+    console.log("✓ Usuario normal no puede crear system_announcements");
+
+    // Admin global crea anuncio global
+    await assertSucceeds(
+      setDoc(doc(adminDb, "system_announcements", "anuncio1"), {
+        title: "Actualización Kanarii v0.16.0",
+        body: "Nuevas funcionalidades",
+        createdAt: new Date().toISOString()
+      })
+    );
+    // Usuarios autenticados pueden leerlo
+    await assertSucceeds(
+      getDoc(doc(bobDb, "system_announcements", "anuncio1"))
+    );
+    console.log("✓ Admin global crea anuncio y usuario autenticado puede leerlo");
+
+    // Bob guarda su estado de lectura en /users/bob/announcement_states/anuncio1
+    await assertSucceeds(
+      setDoc(doc(bobDb, "users", "bob", "announcement_states", "anuncio1"), {
+        isRead: true,
+        readAt: new Date().toISOString()
+      })
+    );
+    // Alice no puede escribir en el announcement_state de Bob
+    await assertFails(
+      setDoc(doc(aliceDb, "users", "bob", "announcement_states", "anuncio1"), {
+        isRead: false
+      })
+    );
+    console.log("✓ Usuario solo gestiona sus propios announcement_states");
+
+    // Residencias: admin de comunidad puede crear; usuario no admin falla
+    await assertSucceeds(
+      setDoc(doc(aliceDb, "residencias", "residencia1"), {
+        communityId: "comunidadA",
+        titulo: "Cabaña Laurisilva",
+        plazas: 2
+      })
+    );
+    await assertFails(
+      setDoc(doc(bobDb, "residencias", "residencia2"), {
+        communityId: "comunidadA",
+        titulo: "Habitación intento",
+        plazas: 1
+      })
+    );
+    console.log("✓ Solo admin de comunidad puede gestionar residencias");
+
+    // Conversaciones 1-a-1: Alice y Bob
+    const pairId = "alice_bob";
+    await assertSucceeds(
+      setDoc(doc(aliceDb, "conversations", pairId), {
+        participants: ["alice", "bob"],
+        lastMessage: "Hola Bob",
+        updatedAt: new Date().toISOString()
+      })
+    );
+
+    // Charlie no puede leer la conversación de Alice y Bob
+    await assertFails(
+      getDoc(doc(charlieDb, "conversations", pairId))
+    );
+    // Alice y Bob sí pueden leerla
+    await assertSucceeds(
+      getDoc(doc(bobDb, "conversations", pairId))
+    );
+    console.log("✓ Conversación 1-a-1 privada y restringida a sus participantes");
+
+    // Enviar mensaje en la subcolección /messages
+    await assertSucceeds(
+      setDoc(doc(aliceDb, "conversations", pairId, "messages", "msg1"), {
+        senderId: "alice",
+        text: "Hola Bob!",
+        createdAt: new Date().toISOString()
+      })
+    );
+    // Charlie no puede escribir en la conversación de Alice y Bob
+    await assertFails(
+      setDoc(doc(charlieDb, "conversations", pairId, "messages", "msg_malicioso"), {
+        senderId: "charlie",
+        text: "Mensaje espía",
+        createdAt: new Date().toISOString()
+      })
+    );
+    console.log("✓ Mensajes 1-a-1 protegidos contra intrusos");
+
+    // Notificaciones personales directas en /users/{uid}/notifications
+    await assertSucceeds(
+      setDoc(doc(aliceDb, "users", "bob", "notifications", "notif_de_alice"), {
+        userId: "bob",
+        senderId: "alice",
+        type: "connection_request",
+        leida: false,
+        createdAt: new Date().toISOString()
+      })
+    );
+    // Bob puede leerla y marcarla como leída
+    await assertSucceeds(
+      updateDoc(doc(bobDb, "users", "bob", "notifications", "notif_de_alice"), {
+        leida: true
+      })
+    );
+    // Charlie no puede leer las notificaciones de Bob
+    await assertFails(
+      getDoc(doc(charlieDb, "users", "bob", "notifications", "notif_de_alice"))
+    );
+    console.log("✓ Notificaciones directas entre usuarios y privadas para el receptor");
 
     console.log("\n==========================================");
     console.log("🎉 ¡TODAS LAS PRUEBAS PASARON EXITOSAMENTE! 🎉");

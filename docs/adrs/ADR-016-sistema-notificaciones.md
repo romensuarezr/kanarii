@@ -35,8 +35,10 @@ Implementar un sistema de notificaciones con la siguiente estructura y reglas:
    - Este contador se incrementará cuando un trigger (o servicio) agregue una notificación.
    - Al marcar una notificación como leída, se utilizará una transacción de Firestore para restar `-1` de manera segura, impidiendo que el contador caiga por debajo de `0`.
 
-4. **Reglas de Seguridad**:
-   Se restringe el acceso a la subcolección `notificaciones` de tal forma que solo el usuario autenticado propietario de la membresía pueda leer o actualizar sus notificaciones.
+4. **Reglas de Seguridad y Notificaciones Globales / Personales (Actualización Sprint 35 - ADR-028)**:
+   - Se mantiene la subcolección `community_members/{communityId}_{userId}/notificaciones` para eventos intra-comunidad, con reglas actualizadas que permiten a emisores autenticados depositar notificaciones válidas.
+   - Se añade `/users/{userId}/notifications` para alertas de alcance de red personal (conexiones, mensajes).
+   - Se añade la colección global `/system_announcements/{id}` para comunicados y avisos masivos de administradores de la plataforma sin duplicar documentos N veces (O(1) de escritura).
 
 ## Consecuencias
 - **Ventajas**:

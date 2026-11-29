@@ -1,0 +1,13 @@
+{
+  "title": "Mensajes",
+  "empty": "No hay conversaciones aún",
+  "emptyDescription": "Conecta con personas de la red o miembros de tu comunidad para iniciar un diálogo.",
+  "officialChannelTitle": "Kanarii Oficial · Equipo y Novedades",
+  "officialChannelSubtitle": "Canal oficial de noticias y anuncios",
+  "placeholderInput": "Escribe un mensaje...",
+  "send": "Enviar",
+  "online": "En línea",
+  "typing": "Escribiendo...",
+  "searchContacts": "Buscar conversaciones...",
+  "newConversation": "Nuevo mensaje"
+}

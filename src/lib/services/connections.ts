@@ -120,6 +120,24 @@ export async function requestConnection(
       } catch (e) {
         // Fallback silencioso si no existe el doc de miembro en esa comunidad específica
       }
+    } else {
+      // Notificación directa a nivel red / usuario
+      try {
+        const userNotifsCol = collection(db, 'users', receiverId, 'notifications');
+        await addDoc(userNotifsCol, {
+          userId: receiverId,
+          senderId,
+          senderName: options?.senderName || 'Un miembro de la red',
+          type: 'connection_request',
+          body: options?.note || 'Desea conectar e intercambiar saberes en la red.',
+          linkUrl: '/dashboard',
+          leida: false,
+          createdAt: serverTimestamp(),
+          meta: { connectionId }
+        });
+      } catch (e) {
+        // Fallback si el usuario no tiene inicializada la colección
+      }
     }
   } catch (err) {
     handleFirestoreError(err, OperationType.CREATE, 'connections');

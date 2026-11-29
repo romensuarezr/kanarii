@@ -28,6 +28,10 @@ import esAdmin from '../locales/es/admin.json';
 import enAdmin from '../locales/en/admin.json';
 import esSettings from '../locales/es/settings.json';
 import enSettings from '../locales/en/settings.json';
+import esNotifications from '../locales/es/notifications.json';
+import enNotifications from '../locales/en/notifications.json';
+import esMessages from '../locales/es/messages.json';
+import enMessages from '../locales/en/messages.json';
 
 i18n
   .use(LanguageDetector)
@@ -48,6 +52,8 @@ i18n
         marketplace: esMarketplace,
         admin: esAdmin,
         settings: esSettings,
+        notifications: esNotifications,
+        messages: esMessages,
       },
       en: {
         common: enCommon,
@@ -63,12 +69,14 @@ i18n
         marketplace: enMarketplace,
         admin: enAdmin,
         settings: enSettings,
+        notifications: enNotifications,
+        messages: enMessages,
       },
     },
     supportedLngs: ['es', 'en'],
     fallbackLng: 'es',
     debug: import.meta.env.DEV,
-    ns: ['common', 'welcome', 'auth', 'communities', 'passport', 'astrology', 'dashboard', 'events', 'governance', 'projects', 'marketplace', 'admin', 'settings'],
+    ns: ['common', 'welcome', 'auth', 'communities', 'passport', 'astrology', 'dashboard', 'events', 'governance', 'projects', 'marketplace', 'admin', 'settings', 'notifications', 'messages'],
     defaultNS: 'common',
     detection: {
       order: ['localStorage', 'navigator'],

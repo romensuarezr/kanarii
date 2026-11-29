@@ -65,3 +65,80 @@ export async function marcarNotificacionLeida(
     }
   });
 }
+
+/**
+ * Envía una notificación personal a un usuario en su colección raíz /users/{targetUserId}/notifications.
+ */
+export async function sendUserNotification(
+  targetUserId: string,
+  notification: {
+    senderId?: string;
+    senderName?: string;
+    senderPhotoURL?: string;
+    type: 'connection_request' | 'connection_accepted' | 'mention' | 'task_assigned' | 'proposal_update' | 'system';
+    title?: string;
+    body: string;
+    linkUrl?: string;
+    meta?: Record<string, any>;
+  }
+): Promise<string> {
+  if (!targetUserId) throw new Error('targetUserId es requerido');
+
+  const notifsCol = collection(db, 'users', targetUserId, 'notifications');
+  const newDocRef = doc(notifsCol);
+  const payload = {
+    userId: targetUserId,
+    senderId: notification.senderId || '',
+    senderName: notification.senderName || '',
+    senderPhotoURL: notification.senderPhotoURL || '',
+    type: notification.type,
+    title: notification.title || '',
+    body: notification.body,
+    linkUrl: notification.linkUrl || '',
+    meta: notification.meta || {},
+    leida: false,
+    createdAt: new Date().toISOString(),
+  };
+
+  const { setDoc } = await import('firebase/firestore');
+  await setDoc(newDocRef, payload);
+  return newDocRef.id;
+}
+
+/**
+ * Marca una notificación personal como leída en /users/{userId}/notifications/{notifId}.
+ */
+export async function markUserNotificationAsRead(userId: string, notifId: string): Promise<void> {
+  if (!userId || !notifId) return;
+  const notifRef = doc(db, 'users', userId, 'notifications', notifId);
+  const { updateDoc } = await import('firebase/firestore');
+  await updateDoc(notifRef, { leida: true });
+}
+
+/**
+ * Escucha las notificaciones directas no leídas del usuario en /users/{userId}/notifications.
+ */
+export function subscribeToUserNotifications(
+  userId: string,
+  callback: (notifications: any[]) => void,
+  onError?: (err: Error) => void
+) {
+  if (!userId) {
+    callback([]);
+    return () => {};
+  }
+
+  const notifsCol = collection(db, 'users', userId, 'notifications');
+  const q = query(
+    notifsCol,
+    where('leida', '==', false),
+    orderBy('createdAt', 'desc')
+  );
+
+  return subscribeToCollection(
+    q,
+    (data) => callback(data),
+    'user_notifications',
+    onError
+  );
+}
