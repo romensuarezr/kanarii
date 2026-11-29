@@ -53,7 +53,9 @@
     "eventsShort": "Events",
     "activateModules": "Enable Modules",
     "addNodeTools": "Add tools to node",
-    "mobileNavigation": "Mobile navigation"
+    "mobileNavigation": "Mobile navigation",
+    "messages": "Messages",
+    "notifications": "Notifications"
   },
   "placeholders": {
     "cityOrRegion": "Type your city or region..."

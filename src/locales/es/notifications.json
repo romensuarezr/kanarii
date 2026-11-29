@@ -14,5 +14,11 @@
     "propuesta_nueva": "Nueva propuesta sociocrática",
     "tarea_asignada": "Tarea asignada",
     "sistema": "Aviso oficial"
-  }
+  },
+  "close": "Cerrar",
+  "viewDetails": "Ver detalles",
+  "justNow": "Ahora mismo",
+  "yesterday": "Ayer",
+  "unreadAriaLabel": "No leída",
+  "messagesTitle": "Mensajes privados"
 }

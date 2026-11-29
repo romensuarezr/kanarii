@@ -239,5 +239,37 @@
       "confirmRejectBtn": "Confirmar rechazo",
       "cancelBtn": "Cancelar"
     }
+  },
+  "announcements": {
+    "sectionTitle": "Avisos Globales de Plataforma",
+    "sectionDesc": "Emite comunicados, actualizaciones y alertas visibles inmediatamente para toda la comunidad.",
+    "newButton": "Emitir Aviso Global",
+    "modalTitle": "Emitir Anuncio del Sistema",
+    "modalSubtitle": "Se enviará de forma instantánea a toda la red sin requerir interacción manual con cada miembro.",
+    "fieldTitle": "Título del aviso",
+    "fieldTitlePlaceholder": "Ej: Nueva actualización del sistema / Convocatoria insular...",
+    "fieldBody": "Mensaje o comunicado",
+    "fieldBodyPlaceholder": "Describe detalladamente la novedad o instrucción para la comunidad...",
+    "fieldType": "Tipo de aviso",
+    "types": {
+      "update": "Novedad / Actualización",
+      "maintenance": "Mantenimiento",
+      "feature": "Nueva Funcionalidad",
+      "info": "Información General"
+    },
+    "fieldChannel": "Canal de difusión",
+    "channels": {
+      "both": "Campana de Notificaciones y Mensajes",
+      "notifications": "Solo Campana de Notificaciones",
+      "messages": "Solo Mensajería Directa"
+    },
+    "fieldLink": "Enlace opcional (Ruta interna o URL externa)",
+    "fieldLinkPlaceholder": "Ej: /residencias o https://...",
+    "publishBtn": "Publicar Aviso a la Red",
+    "publishing": "Publicando...",
+    "successToast": "Aviso global publicado con éxito a toda la red",
+    "errorToast": "Error al publicar el aviso del sistema",
+    "recentAnnouncements": "Últimos Avisos Emitidos",
+    "noAnnouncements": "No se han emitido avisos globales recientemente."
   }
 }

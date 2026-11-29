@@ -1,8 +1,12 @@
+import { useState, useEffect } from 'react';
 import { useTranslation, Trans } from 'react-i18next';
-import { Users, RefreshCw, Activity, Leaf, Clock, LayoutList, FolderKanban, Handshake } from 'lucide-react';
+import { Users, RefreshCw, Activity, Leaf, Clock, LayoutList, FolderKanban, Handshake, Megaphone, Plus } from 'lucide-react';
 import { DashboardStats } from '../hooks/useDashboardStats';
 import { Servicio } from '../../../lib/appService';
 import { getStatusBadgeClass, getExchangeBadgeClass, getExchangeLabel, getStatusLabel } from '../../../utils/badgeClasses';
+import { SystemAnnouncementModal } from '../SystemAnnouncementModal';
+import { listenAnnouncements } from '../../../lib/services/systemAnnouncements';
+import { SystemAnnouncement } from '../../../lib/services/_types';
 
 interface DashboardTabProps {
   dashboardStats: DashboardStats;
@@ -18,6 +22,16 @@ export default function DashboardTab({
   getMemberName,
 }: DashboardTabProps) {
   const { t } = useTranslation(['admin', 'common']);
+  const [isAnnouncementModalOpen, setIsAnnouncementModalOpen] = useState(false);
+  const [announcements, setAnnouncements] = useState<SystemAnnouncement[]>([]);
+
+  useEffect(() => {
+    const unsub = listenAnnouncements((list) => {
+      setAnnouncements(list.slice(0, 3));
+    }, 5);
+    return () => unsub();
+  }, []);
+
   if (loading) {
     return (
       <div className="flex justify-center items-center py-24">
@@ -35,6 +49,58 @@ export default function DashboardTab({
           {t('admin:dashboard.subtitle')}
         </p>
       </div>
+
+      {/* SECCIÓN AVISOS GLOBALES (SYSTEM ANNOUNCEMENTS) */}
+      <div className="mb-8 p-5 bg-white rounded-2xl border border-[#EAE2D6] shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="w-10 h-10 rounded-2xl bg-brand-terracota/10 text-brand-terracota flex items-center justify-center shrink-0 mt-0.5">
+              <Megaphone className="w-5 h-5" />
+            </div>
+            <div>
+              <h3 className="font-serif font-bold text-base text-[#4A4E4D]">
+                {t('admin:announcements.sectionTitle')}
+              </h3>
+              <p className="text-xs text-stone-500 mt-0.5 max-w-xl">
+                {t('admin:announcements.sectionDesc')}
+              </p>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => setIsAnnouncementModalOpen(true)}
+            className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-xl bg-brand-terracota hover:bg-brand-terracota/90 text-white font-bold text-xs shadow-xs transition-all cursor-pointer shrink-0 self-start sm:self-auto"
+          >
+            <Plus className="w-4 h-4" />
+            <span>{t('admin:announcements.newButton')}</span>
+          </button>
+        </div>
+
+        {announcements.length > 0 && (
+          <div className="mt-4 pt-4 border-t border-stone-100 divide-y divide-stone-100">
+            {announcements.map((ann) => (
+              <div key={ann.id} className="py-2.5 flex items-center justify-between gap-4 text-xs">
+                <div className="flex items-center gap-2 truncate">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-brand-terracota/10 text-brand-terracota shrink-0">
+                    {ann.type || 'info'}
+                  </span>
+                  <span className="font-semibold text-stone-800 truncate">{ann.title}</span>
+                  <span className="text-stone-400 text-[11px] truncate hidden md:inline">{ann.body}</span>
+                </div>
+                <span className="text-[10px] text-stone-400 whitespace-nowrap shrink-0">
+                  {ann.authorName || 'Kanarii Equipo'}
+                </span>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <SystemAnnouncementModal
+        isOpen={isAnnouncementModalOpen}
+        onClose={() => setIsAnnouncementModalOpen(false)}
+      />
 
       <>
         {/* SECCIÓN 1: PERSONAS */}

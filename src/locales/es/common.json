@@ -53,7 +53,9 @@
     "eventsShort": "Eventos",
     "activateModules": "Activar módulos",
     "addNodeTools": "Añadir herramientas al nodo",
-    "mobileNavigation": "Navegación móvil"
+    "mobileNavigation": "Navegación móvil",
+    "messages": "Mensajes",
+    "notifications": "Notificaciones"
   },
   "placeholders": {
     "cityOrRegion": "Escribe tu ciudad o región..."

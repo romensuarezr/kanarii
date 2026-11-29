@@ -30,6 +30,7 @@ import NotifBadge from './ui/NotifBadge';
 import { useAcuerdosBadge } from '../hooks/useAcuerdosBadge';
 import { useTranslation } from 'react-i18next';
 import { UserAvatarMenu } from './layout/UserAvatarMenu';
+import { GlobalQuickIcons } from './layout/GlobalQuickIcons';
 import { NodeModulesModal } from './NodeModulesModal';
 import { useNodeModules } from '../hooks/useNodeModules';
 import { NodeModuleId } from '../lib/services/_types';
@@ -237,14 +238,17 @@ export function Sidebar() {
     <aside className="hidden md:flex flex-col w-[250px] h-screen sticky top-0 bg-bg-surface border-r border-border overflow-y-auto">
       {/* Header / Logo */}
       <div className="p-6 pb-4">
-        <div className="flex items-center gap-3 mb-5">
-          <img src="/kanarii-logo.svg" alt="Kanarii" style={{ width: '34px', height: '34px', objectFit: 'contain' }} />
-          <div>
-            <h1 className="font-serif text-2xl text-forest-deep tracking-tight leading-none">Kanarii</h1>
-            <p className="text-[10px] text-stone-400 font-bold tracking-wider uppercase mt-0.5">
-              {isNodeSpace ? t('nav.nodeSpace', { defaultValue: 'Espacio de Nodo' }) : t('nav.globalNetwork', { defaultValue: 'Red Canarias' })}
-            </p>
+        <div className="flex items-center justify-between gap-1 mb-5">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <img src="/kanarii-logo.svg" alt="Kanarii" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
+            <div className="min-w-0">
+              <h1 className="font-serif text-xl text-forest-deep tracking-tight leading-none truncate">Kanarii</h1>
+              <p className="text-[9px] text-stone-400 font-bold tracking-wider uppercase mt-0.5 truncate">
+                {isNodeSpace ? t('nav.nodeSpace', { defaultValue: 'Espacio de Nodo' }) : t('nav.globalNetwork', { defaultValue: 'Red Canarias' })}
+              </p>
+            </div>
           </div>
+          <GlobalQuickIcons variant="sidebar" showAvatar={false} />
         </div>
 
         {/* MODO CAPA 2: Botón persistente "← Volver a la Red" y Tarjeta del Nodo Activo */}

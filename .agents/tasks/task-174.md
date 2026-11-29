@@ -5,7 +5,7 @@
 - **Título**: Hub de 3 Iconos (Perfil, Notificaciones, Mensajes) + Centro de Notificaciones Operativo y Emisor Admin
 - **Sprint**: Sprint 35
 - **Tipo**: Frontend / UX / Notificaciones / Administración
-- **Estado**: 🟡 En curso
+- **Estado**: ✅ Completada
 - **Fecha inicio**: 2026-11-29
 
 ## Diseño macro aprobado en planning
@@ -48,9 +48,9 @@
 - `src/locales/en/admin.json`
 
 ## Criterios de Aceptación
-- [ ] Los 3 iconos (Perfil, Notificaciones, Mensajes) son visibles y funcionales en desktop y móvil.
-- [ ] El contador de notificaciones no leídas refleja fielmente los avisos globales y personales no leídos.
-- [ ] Al abrir `NotificationsDrawer`, el usuario puede leer, filtrar, hacer clic para ir al recurso y marcar como leídas.
-- [ ] Desde `AdminPanel`, un administrador global puede redactar y emitir un anuncio global que aparece inmediatamente en la campana de todos los usuarios.
-- [ ] `npm run test:i18n` pasa con 0 violaciones.
-- [ ] `npm run lint` y `npm run build` sin errores.
+- [x] Los 3 iconos (Perfil, Notificaciones, Mensajes) son visibles y funcionales en desktop y móvil.
+- [x] El contador de notificaciones no leídas refleja fielmente los avisos globales y personales no leídos.
+- [x] Al abrir `NotificationsDrawer`, el usuario puede leer, filtrar, hacer clic para ir al recurso y marcar como leídas.
+- [x] Desde `AdminPanel`, un administrador global puede redactar y emitir un anuncio global que aparece inmediatamente en la campana de todos los usuarios.
+- [x] `npm run test:i18n` pasa con 0 violaciones.
+- [x] `npm run lint` y `npm run build` sin errores.
