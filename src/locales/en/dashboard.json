@@ -33,6 +33,20 @@
       "browseAll": "Browse All",
       "improveSynergies": "Improve Matches"
     },
+    "improveGuide": {
+      "close": "Close guide",
+      "expressTitle": "How to unlock deep synergies?",
+      "expressBadge": "Express Profile (max 50% match)",
+      "expressDesc": "Your current affinity is only calculated from basic offerings and location. Adding your birth date, time and place activates your Galactic Guide, Mayan Kin and Human Design electromagnetic channels, unlocking synergies up to 98%.",
+      "expressCta": "Complete birth data",
+      "completeTitle": "Your Galactic Guide is active 🔮",
+      "completeBadge": "Deep Affinity Active (up to 98%)",
+      "completeDesc": "Your birth data is already synchronized. To boost your trade and project synergies:",
+      "completeTip1": "Keep your offerings and needs updated in your Community Triad.",
+      "completeTip2": "Specify your crafts and skills in your modular profile.",
+      "completeTip3": "Connect with nodes and members to create active resonance.",
+      "completeCta": "Refine Triad & Skills in Profile"
+    },
     "placeholder": "Describe who or what you are looking for (e.g. permaculture in Gran Canaria, bio-construction workshops, summer residency)...",
     "clear": "Clear search",
     "lookingForLabel": "Looking for",

@@ -33,6 +33,20 @@
       "browseAll": "Explorar todo",
       "improveSynergies": "Mejorar sinergias"
     },
+    "improveGuide": {
+      "close": "Cerrar guía",
+      "expressTitle": "¿Cómo desbloquear compatibilidades profundas?",
+      "expressBadge": "Perfil Exprés (máx. 50% de afinidad)",
+      "expressDesc": "Tu afinidad actual se calcula únicamente por ofrendas básicas y ubicación. Rellenar tu fecha, hora y lugar de nacimiento activa tu Manual Galáctico, Kin Maya y canales electromagnéticos de Diseño Humano, permitiendo compatibilidades de hasta el 98%.",
+      "expressCta": "Completar datos natales",
+      "completeTitle": "Tu Manual Galáctico está activo 🔮",
+      "completeBadge": "Afinidad Profunda Activa (hasta 98%)",
+      "completeDesc": "Tus datos natales ya están sincronizados. Para elevar tus sinergias de trueque y proyectos:",
+      "completeTip1": "Mantén actualizadas tus ofrendas y necesidades en tu Tríada Comunitaria.",
+      "completeTip2": "Especifica tus saberes y oficios en el perfil modular.",
+      "completeTip3": "Conecta con nodos y miembros para generar resonancia activa.",
+      "completeCta": "Afinar Tríada y Saberes en Perfil"
+    },
     "placeholder": "Describe a quién o qué buscas (ej: permacultura en Gran Canaria, talleres de bioconstrucción, residencia de verano)...",
     "clear": "Limpiar búsqueda",
     "lookingForLabel": "Buscando",
