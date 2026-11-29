@@ -1,3 +1,4 @@
+import { createPortal } from 'react-dom';
 import { X, Check, Layers, Plus, Sparkles } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Comunidad, NodeModuleId } from '../lib/services/_types';
@@ -43,8 +44,8 @@ export function NodeModulesModal({ isOpen, onClose, comunidad }: NodeModulesModa
 
   if (!isOpen) return null;
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4">
+  return createPortal(
+    <div className="fixed inset-0 z-[100] flex items-end sm:items-center justify-center p-0 sm:p-4 animate-in fade-in duration-150">
       <div
         className="absolute inset-0 bg-stone-900/40 backdrop-blur-sm"
         onClick={onClose}
@@ -144,6 +145,7 @@ export function NodeModulesModal({ isOpen, onClose, comunidad }: NodeModulesModa
           })}
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

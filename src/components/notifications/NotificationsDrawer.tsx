@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'motion/react';
 import {
   Bell,
@@ -44,6 +45,7 @@ export function NotificationsDrawer({ isOpen, onClose }: NotificationsDrawerProp
   const navigate = useNavigate();
   const { items, unreadCount, markAsRead, markAllAsRead } = useNotificationCenter();
   const [filter, setFilter] = useState<FilterTab>('all');
+  const [expandedKey, setExpandedKey] = useState<string | null>(null);
 
   // Cerrar con Escape
   useEffect(() => {
@@ -63,16 +65,19 @@ export function NotificationsDrawer({ isOpen, onClose }: NotificationsDrawerProp
     return true;
   });
 
-  const handleItemClick = async (item: UnifiedNotificationItem) => {
-    await markAsRead(item);
-    if (item.linkUrl) {
-      if (item.linkUrl.startsWith('/')) {
-        navigate(item.linkUrl);
-      } else {
-        window.open(item.linkUrl, '_blank', 'noopener,noreferrer');
-      }
-      onClose();
+  const navigateToLink = (linkUrl: string) => {
+    if (linkUrl.startsWith('/')) {
+      navigate(linkUrl);
+    } else {
+      window.open(linkUrl, '_blank', 'noopener,noreferrer');
     }
+    onClose();
+  };
+
+  const handleItemClick = async (item: UnifiedNotificationItem) => {
+    const itemKey = `${item.source}-${item.id}`;
+    setExpandedKey((prev) => (prev === itemKey ? null : itemKey));
+    await markAsRead(item);
   };
 
   const getItemIcon = (item: UnifiedNotificationItem) => {
@@ -96,10 +101,10 @@ export function NotificationsDrawer({ isOpen, onClose }: NotificationsDrawerProp
     }
   };
 
-  return (
+  const drawerContent = (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-50 flex justify-end" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-[100] flex justify-end" role="dialog" aria-modal="true">
           {/* Backdrop */}
           <motion.div
             initial={{ opacity: 0 }}
@@ -227,9 +232,13 @@ export function NotificationsDrawer({ isOpen, onClose }: NotificationsDrawerProp
                   </div>
                 </div>
               ) : (
-                filteredItems.map((item) => (
+                filteredItems.map((item) => {
+                  const itemKey = `${item.source}-${item.id}`;
+                  const isExpanded = expandedKey === itemKey;
+
+                  return (
                   <article
-                    key={`${item.source}-${item.id}`}
+                    key={itemKey}
                     onClick={() => handleItemClick(item)}
                     className={`group relative p-3 sm:p-3.5 rounded-2xl border transition-all cursor-pointer ${
                       item.isRead
@@ -259,14 +268,14 @@ export function NotificationsDrawer({ isOpen, onClose }: NotificationsDrawerProp
 
                       {/* Contenido */}
                       <div className="flex-1 min-w-0 space-y-1">
-                        <div className="flex items-center justify-between gap-2">
-                          <div className="flex items-center gap-1.5 truncate">
+                        <div className="flex items-start justify-between gap-2">
+                          <div className={`flex items-center gap-1.5 ${isExpanded ? 'flex-wrap' : 'truncate'}`}>
                             {item.source === 'system' && (
                               <span className="px-1.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-brand-terracota/15 text-brand-terracota border border-brand-terracota/30 shrink-0">
                                 {t('types.sistema', 'Aviso oficial')}
                               </span>
                             )}
-                            <span className="font-semibold text-xs text-text-strong truncate">
+                            <span className={`font-semibold text-xs text-text-strong ${isExpanded ? 'whitespace-normal leading-snug' : 'truncate'}`}>
                               {item.title || item.senderName || t('title', 'Notificación')}
                             </span>
                           </div>
@@ -275,15 +284,23 @@ export function NotificationsDrawer({ isOpen, onClose }: NotificationsDrawerProp
                           </span>
                         </div>
 
-                        <p className="text-xs text-stone-600 line-clamp-2 leading-relaxed">
+                        <p className={`text-xs text-stone-600 leading-relaxed ${isExpanded ? 'whitespace-pre-wrap' : 'line-clamp-2'}`}>
                           {item.body}
                         </p>
 
                         {item.linkUrl && (
-                          <div className="pt-1 flex items-center gap-1 text-[11px] font-medium text-forest-deep group-hover:underline">
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              markAsRead(item);
+                              navigateToLink(item.linkUrl!);
+                            }}
+                            className="pt-1 flex items-center gap-1 text-[11px] font-medium text-forest-deep hover:underline cursor-pointer"
+                          >
                             <span>{t('viewDetails', 'Ver detalles')}</span>
                             <ExternalLink className="w-3 h-3" />
-                          </div>
+                          </button>
                         )}
                       </div>
 
@@ -296,7 +313,8 @@ export function NotificationsDrawer({ isOpen, onClose }: NotificationsDrawerProp
                       )}
                     </div>
                   </article>
-                ))
+                  );
+                })
               )}
             </div>
           </motion.div>
@@ -304,4 +322,7 @@ export function NotificationsDrawer({ isOpen, onClose }: NotificationsDrawerProp
       )}
     </AnimatePresence>
   );
+
+  if (typeof document === 'undefined') return drawerContent;
+  return createPortal(drawerContent, document.body);
 }

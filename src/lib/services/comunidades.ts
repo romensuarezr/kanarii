@@ -364,11 +364,53 @@ export function listenComunidades(callback: (list: Comunidad[]) => void): () => 
 }
 
 /**
+ * Escucha reactiva en tiempo real de una comunidad por su ID o slug.
+ */
+export function listenComunidad(idOrSlug: string, callback: (comunidad: Comunidad | null) => void): () => void {
+  if (!idOrSlug) {
+    callback(null);
+    return () => {};
+  }
+
+  const docRef = doc(db, 'comunidades', idOrSlug);
+  return onSnapshot(docRef, async (snap) => {
+    if (snap.exists()) {
+      callback({ id: snap.id, ...snap.data() } as Comunidad);
+    } else {
+      // Fallback si idOrSlug fuera un slug que difiere del id del documento
+      try {
+        const q = query(colComunidades, where('slug', '==', idOrSlug), limit(1));
+        const qSnap = await getDocs(q);
+        if (!qSnap.empty) {
+          const d = qSnap.docs[0];
+          callback({ id: d.id, ...d.data() } as Comunidad);
+        } else {
+          callback(null);
+        }
+      } catch {
+        callback(null);
+      }
+    }
+  }, (err) => {
+    console.error("Error in listenComunidad:", err);
+    callback(null);
+  });
+}
+
+/**
  * Actualiza los módulos activos de un nodo en Firestore (Capa 2 progresiva).
  */
-export async function updateComunidadModules(slug: string, enabledModules: string[]): Promise<void> {
+export async function updateComunidadModules(idOrSlug: string, enabledModules: string[]): Promise<void> {
   try {
-    const comRef = doc(db, 'comunidades', slug);
+    let comRef = doc(db, 'comunidades', idOrSlug);
+    const snap = await getDoc(comRef);
+    if (!snap.exists()) {
+      const q = query(colComunidades, where('slug', '==', idOrSlug), limit(1));
+      const qSnap = await getDocs(q);
+      if (!qSnap.empty) {
+        comRef = doc(db, 'comunidades', qSnap.docs[0].id);
+      }
+    }
     await updateDoc(comRef, {
       enabledModules,
       updatedAt: serverTimestamp()

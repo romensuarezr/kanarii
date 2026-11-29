@@ -53,8 +53,8 @@ service cloud.firestore {
     // o en los datos del lote que se están guardando en este momento (getAfter)
     function isCommunityAdmin(communityId, userId) {
       let path = /databases/$(database)/documents/comunidades/$(communityId);
-      return (exists(path) && get(path).data.adminUids.hasAny([userId])) ||
-             (existsAfter(path) && getAfter(path).data.adminUids.hasAny([userId]));
+      return (exists(path) && ('adminUids' in get(path).data) && get(path).data.adminUids.hasAny([userId])) ||
+             (existsAfter(path) && ('adminUids' in getAfter(path).data) && getAfter(path).data.adminUids.hasAny([userId]));
     }
 
     // Devuelve true si la comunidad existe y está configurada como pública (ADR-027)
@@ -121,8 +121,18 @@ service cloud.firestore {
       allow read: if request.auth != null || resource.data.esPublica == true;
       // Crear comunidad: cualquier autenticado
       allow create: if request.auth != null && request.resource.data.createdBy == request.auth.uid;
-      // Actualizar/borrar: solo admin local de esa comunidad o global admin
-      allow update, delete: if hasRole(communityId, 'admin') || isGlobalAdmin();
+      // Actualizar comunidad: admins locales (rol o array adminUids) o global admin,
+      // o miembros activos actualizando exclusivamente enabledModules y updatedAt
+      allow update: if hasRole(communityId, 'admin') || 
+                       isCommunityAdmin(communityId, request.auth.uid) || 
+                       isGlobalAdmin() || (
+                         hasMinRole(communityId, 'miembro') && 
+                         request.resource.data.diff(resource.data).affectedKeys().hasOnly(['enabledModules', 'updatedAt'])
+                       );
+      // Borrar comunidad: solo admins locales o global admin
+      allow delete: if hasRole(communityId, 'admin') || 
+                       isCommunityAdmin(communityId, request.auth.uid) || 
+                       isGlobalAdmin();
 
       // Solicitudes de membresía anidadas en comunidades
       match /solicitudes/{solicitudId} {

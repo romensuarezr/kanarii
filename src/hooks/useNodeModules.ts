@@ -113,7 +113,14 @@ export function useNodeModules(comunidad: Comunidad | null | undefined) {
   const [detectedModules, setDetectedModules] = useState<string[]>([]);
   const [localOverride, setLocalOverride] = useState<string[] | null>(null);
 
-  const communitySlug = comunidad?.slug || comunidad?.id;
+  const communitySlug = comunidad?.id || comunidad?.slug;
+
+  // Limpiar override local cuando el documento remoto se sincroniza
+  useEffect(() => {
+    if (localOverride !== null && comunidad?.enabledModules) {
+      setLocalOverride(null);
+    }
+  }, [comunidad?.enabledModules]);
 
   useEffect(() => {
     setLocalOverride(null);
@@ -146,12 +153,11 @@ export function useNodeModules(comunidad: Comunidad | null | undefined) {
     for (const id of configured) {
       set.add(id as NodeModuleId);
     }
-    // Si no hay override manual explícito que desactive, respetamos datos detectados para no ocultar nada
-    if (localOverride === null) {
+    // Solo aplicamos auto-detección en nodos legacy que aún no tienen configuración explícita (enabledModules undefined).
+    // Si enabledModules ya es un array, respetamos la decisión explícita del nodo aunque haya datos previos en Firestore.
+    if (localOverride === null && !Array.isArray(comunidad?.enabledModules)) {
       for (const id of detectedModules) {
-        if (!comunidad?.enabledModules || comunidad.enabledModules.includes(id) || detectedModules.includes(id)) {
-          set.add(id as NodeModuleId);
-        }
+        set.add(id as NodeModuleId);
       }
     }
     return set;
@@ -176,7 +182,11 @@ export function useNodeModules(comunidad: Comunidad | null | undefined) {
 
       const nextList = Array.from(current);
       setLocalOverride(nextList);
-      await actualizarModulosComunidad(communitySlug, nextList);
+      try {
+        await actualizarModulosComunidad(communitySlug, nextList);
+      } catch (err) {
+        setLocalOverride(null);
+      }
     },
     [communitySlug, activeModulesSet, actualizarModulosComunidad]
   );

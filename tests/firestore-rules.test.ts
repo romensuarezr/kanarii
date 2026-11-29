@@ -94,7 +94,7 @@ async function runTests() {
       await setDoc(doc(db, "comunidades", "comunidadA"), {
         nombre: "Comunidad A",
         createdBy: "alice",
-        adminUids: ["alice"],
+        adminUids: ["alice", "elena"],
         requiereAprobacion: false,
         esPublica: false
       });
@@ -154,6 +154,7 @@ async function runTests() {
     });
 
     const charlieDb = testEnv.authenticatedContext("charlie").firestore();
+    const elenaDb = testEnv.authenticatedContext("elena").firestore();
 
     // Test A: Admin (Alice) puede editar la comunidad
     await assertSucceeds(
@@ -163,13 +164,45 @@ async function runTests() {
     );
     console.log("✓ Admin (Alice) puede editar la comunidad");
 
-    // Test B: Miembro (Bob) NO puede editar la comunidad (solo leer)
+    // Test A.2 (T-178): Admin en adminUids (Elena) puede editar la comunidad
+    await assertSucceeds(
+      updateDoc(doc(elenaDb, "comunidades", "comunidadA"), {
+        nombre: "Comunidad A - Editada por Elena"
+      })
+    );
+    console.log("✓ Admin en adminUids (Elena) puede editar la comunidad");
+
+    // Test B: Miembro (Bob) NO puede editar campos generales de la comunidad (solo leer o enabledModules)
     await assertFails(
       updateDoc(doc(bobDb, "comunidades", "comunidadA"), {
         nombre: "Intento de edición por Bob"
       })
     );
-    console.log("✓ Miembro (Bob) no puede editar la comunidad");
+    console.log("✓ Miembro (Bob) no puede editar campos arbitrarios de la comunidad");
+
+    // Test B.2 (T-178): Miembro (Bob) SÍ puede actualizar enabledModules y updatedAt
+    await assertSucceeds(
+      updateDoc(doc(bobDb, "comunidades", "comunidadA"), {
+        enabledModules: ["proyectos", "recursos"],
+        updatedAt: new Date().toISOString()
+      })
+    );
+    console.log("✓ Miembro (Bob) puede actualizar enabledModules y updatedAt");
+
+    // Test B.3 (T-178): Miembro (Bob) NO puede actualizar enabledModules junto con otros campos restringidos
+    await assertFails(
+      updateDoc(doc(bobDb, "comunidades", "comunidadA"), {
+        enabledModules: ["proyectos"],
+        nombre: "Hackeado por Bob"
+      })
+    );
+    console.log("✓ Miembro (Bob) no puede actualizar enabledModules si incluye otros campos");
+
+    // Test B.4 (T-178): Miembro (Bob) NO puede borrar la comunidad
+    await assertFails(
+      deleteDoc(doc(bobDb, "comunidades", "comunidadA"))
+    );
+    console.log("✓ Miembro (Bob) no puede borrar la comunidad");
 
     // Test C: Miembro (Bob) sí puede leer la comunidad
     await assertSucceeds(
