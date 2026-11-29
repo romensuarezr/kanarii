@@ -110,6 +110,19 @@ export function SynergyCard({ match, onOpenPassport, className = '' }: SynergyCa
               <span>⚡</span> {match.humanDesignRelation.targetType}
             </span>
           )}
+
+          {match.isExpress && (
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-sand-dark/30 text-stone-600 border border-border flex items-center gap-1">
+              <span>🌱</span> {t('card.expressBadge', 'Perfil Exprés')}
+            </span>
+          )}
+
+          {match.manualGalacticoInsight && (
+            <span className="px-2 py-0.5 rounded-md text-[11px] font-medium bg-status-info-bg text-status-info-text border border-status-info-text/20 flex items-center gap-1">
+              <Sparkles size={11} className="text-status-info-text shrink-0" />
+              <span>{t('card.manualBadge', 'Manual Galáctico')}</span>
+            </span>
+          )}
         </div>
 
         {/* Bio breve */}

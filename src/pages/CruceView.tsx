@@ -81,6 +81,14 @@ export function CruceView() {
       return;
     }
 
+    const isExpress1 = !f1.datosPersona?.fechaNacimiento && !f1.datosOnboarding?.fechaNacimiento;
+    const isExpress2 = !f2.datosPersona?.fechaNacimiento && !f2.datosOnboarding?.fechaNacimiento;
+
+    if (isExpress1 || isExpress2) {
+      const expressName = isExpress1 ? getNombre(f1) : getNombre(f2);
+      toast.info(`${expressName} tiene un perfil exprés (sin fecha de nacimiento). El cruce astrológico completo requiere datos natales.`);
+    }
+
     if (!f1.datosBrutos || !f2.datosBrutos || !f1.perfilVisual || !f2.perfilVisual) {
       toast.error("Uno de estos miembros aún no tiene ficha completa (faltan datos astrales o visuales).");
       setAnalyzing(false);

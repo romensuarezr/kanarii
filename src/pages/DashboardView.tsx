@@ -162,8 +162,8 @@ const DEMO_FICHAS: Ficha[] = [
     datosOnboarding: {
       nombre: 'Yeray Betancort',
       lugar: 'Gáldar, Gran Canaria',
-      fechaNacimiento: '1995-02-28',
-      hora: '19:45',
+      fechaNacimiento: '',
+      hora: '',
       genero: 'masculino',
       rol_comunidad: 'Coordinador de Aguas y Riego',
       saberes: 'Sistemas de riego, Tecnologías libres',
@@ -177,11 +177,7 @@ const DEMO_FICHAS: Ficha[] = [
       necesidades: ['Bioconstrucción', 'Cocina comunitaria'],
     },
     datosBrutos: {
-      diseno_humano: {
-        tipo: 'Generador Manifestante',
-        autoridad: 'Sacral',
-        perfil: '3/5',
-      },
+      diseno_humano: undefined,
     },
   },
 ];
@@ -313,7 +309,7 @@ export function DashboardView() {
     if (lookingFor !== 'all' && lookingFor !== 'residencies') return [];
     return (residencias || []).filter((res) => {
       if (memberOf !== 'all' && res.nodoSlug !== memberOf) return false;
-      if (nearOnly && userIsland && res.isla.toLowerCase() !== userIsland.toLowerCase()) return false;
+      if (nearOnly && userIsland && (!res.isla || res.isla.toLowerCase() !== userIsland.toLowerCase())) return false;
       return matchesTerms([res.titulo, res.descripcion, res.tipo, res.isla, res.municipio, res.nodoNombre, ...(res.ofrece || []), ...(res.busca || [])]);
     });
   }, [residencias, lookingFor, memberOf, nearOnly, userIsland, searchTerms]);

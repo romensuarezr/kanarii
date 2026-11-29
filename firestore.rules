@@ -57,6 +57,12 @@ service cloud.firestore {
              (existsAfter(path) && getAfter(path).data.adminUids.hasAny([userId]));
     }
 
+    // Devuelve true si la comunidad existe y está configurada como pública (ADR-027)
+    function isPublicCommunity(communityId) {
+      let path = /databases/$(database)/documents/comunidades/$(communityId);
+      return exists(path) && get(path).data.esPublica == true;
+    }
+
     // Devuelve true si membershipType no está presente o es uno de los valores permitidos
     function isValidMembershipType(data) {
       return !('membershipType' in data) ||
@@ -131,10 +137,11 @@ service cloud.firestore {
 
     // ─── MEMBRESÍAS (Colección Plana) ──────────────────────────────────────
     match /community_members/{membershipId} {
-      // Leer: Propio o miembro de la comunidad
+      // Leer: Propio, miembro de la comunidad, o si la comunidad es pública (ADR-027)
       allow read: if request.auth != null && (
         resource.data.userId == request.auth.uid ||
-        hasMinRole(resource.data.communityId, 'miembro')
+        hasMinRole(resource.data.communityId, 'miembro') ||
+        isPublicCommunity(resource.data.communityId)
       );
       // Crear: Si eres administrador local/creador, o te unes con invitación/sin aprobación
       allow create: if request.auth != null && (
@@ -261,7 +268,10 @@ service cloud.firestore {
 
     // ─── EVENTOS ───────────────────────────────────────────────────────────
     match /eventos/{eventoId} {
-      allow read: if request.auth != null && hasMinRole(resource.data.communityId, 'visitante');
+      allow read: if request.auth != null && (
+        hasMinRole(resource.data.communityId, 'visitante') ||
+        isPublicCommunity(resource.data.communityId)
+      );
       allow create: if request.auth != null && hasMinRole(request.resource.data.communityId, 'miembro');
       allow update, delete: if request.auth != null && (
         resource.data.createdBy == request.auth.uid || hasRole(resource.data.communityId, 'admin')

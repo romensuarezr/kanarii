@@ -21,21 +21,29 @@ export interface ExploreEntityCardProps {
 
 const KIND_META: Record<
   ExploreEntityKind,
-  { badgeClass: string; fallbackBg: string; Icon: React.ComponentType<{ size?: number; className?: string }> }
+  {
+    badgeClass: string;
+    fallbackBg: string;
+    topBorderClass: string;
+    Icon: React.ComponentType<{ size?: number; className?: string }>;
+  }
 > = {
   node: {
     badgeClass: 'bg-amber-100/95 text-amber-900 border-amber-200',
     fallbackBg: 'from-forest-deep/15 via-sand-light to-sand-dark/30',
+    topBorderClass: 'border-t-4 border-t-amber-500/80',
     Icon: Compass,
   },
   event: {
     badgeClass: 'bg-terracotta-deep/90 text-white border-terracotta-deep',
     fallbackBg: 'from-terracotta-deep/20 via-sand-light to-amber-100/50',
+    topBorderClass: 'border-t-4 border-t-terracotta-deep',
     Icon: Calendar,
   },
   residency: {
     badgeClass: 'bg-forest-deep/90 text-white border-forest-deep',
     fallbackBg: 'from-forest-deep/20 via-emerald-50 to-sand-light',
+    topBorderClass: 'border-t-4 border-t-forest-deep',
     Icon: Home,
   },
 };
@@ -74,7 +82,7 @@ export function ExploreEntityCard({
   return (
     <article
       onClick={() => navigate(href)}
-      className="group bg-bg-surface border border-border rounded-3xl overflow-hidden shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-deep/40"
+      className={`group bg-bg-surface border border-border ${meta.topBorderClass} rounded-3xl overflow-hidden shadow-2xs hover:shadow-md transition-all duration-200 flex flex-col justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-forest-deep/40`}
       tabIndex={0}
       onKeyDown={(e) => {
         if (e.key === 'Enter' || e.key === ' ') {

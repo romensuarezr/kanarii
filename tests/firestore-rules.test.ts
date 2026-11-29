@@ -128,7 +128,29 @@ async function runTests() {
         communityId: "comunidadA"
       });
 
-      // Charlie no tiene ninguna relación con comunidadA
+      // David es custodio en comunidadPublica
+      await setDoc(doc(db, "community_members", "comunidadPublica_david"), {
+        rol: "miembro",
+        userId: "david",
+        communityId: "comunidadPublica",
+        membershipType: "custodian"
+      });
+
+      // Evento en comunidadA (privada)
+      await setDoc(doc(db, "eventos", "eventoPrivado"), {
+        titulo: "Taller interno",
+        communityId: "comunidadA",
+        createdBy: "alice"
+      });
+
+      // Evento en comunidadPublica (pública)
+      await setDoc(doc(db, "eventos", "eventoPublico"), {
+        titulo: "Asamblea abierta",
+        communityId: "comunidadPublica",
+        createdBy: "alice"
+      });
+
+      // Charlie no tiene ninguna relación con comunidadA ni con comunidadPublica
     });
 
     const charlieDb = testEnv.authenticatedContext("charlie").firestore();
@@ -221,6 +243,50 @@ async function runTests() {
       })
     );
     console.log("✓ Miembro (Bob) no puede editar membresías de otros");
+
+    // Lectura de membresías:
+    // Charlie (autenticado, no miembro) NO puede leer la membresía de una comunidad privada
+    await assertFails(
+      getDoc(doc(charlieDb, "community_members", "comunidadA_bob"))
+    );
+    console.log("✓ Usuario autenticado NO miembro no puede leer membresías de comunidad privada");
+
+    // Charlie (autenticado, no miembro) SÍ puede leer la membresía de una comunidad pública (ADR-027)
+    await assertSucceeds(
+      getDoc(doc(charlieDb, "community_members", "comunidadPublica_david"))
+    );
+    console.log("✓ Usuario autenticado puede leer membresías de una comunidad pública (ADR-027)");
+
+    // Usuario anónimo NO puede leer membresías de ninguna comunidad (incluso si es pública)
+    await assertFails(
+      getDoc(doc(unauthDb, "community_members", "comunidadPublica_david"))
+    );
+    console.log("✓ Usuario anónimo NO puede leer membresías de comunidad pública");
+
+    // Lectura de eventos:
+    // Bob (miembro de comunidadA) sí puede leer evento de comunidadA (privada)
+    await assertSucceeds(
+      getDoc(doc(bobDb, "eventos", "eventoPrivado"))
+    );
+    console.log("✓ Miembro puede leer evento de comunidad privada");
+
+    // Charlie (autenticado, no miembro) NO puede leer evento de comunidadA (privada)
+    await assertFails(
+      getDoc(doc(charlieDb, "eventos", "eventoPrivado"))
+    );
+    console.log("✓ No miembro NO puede leer evento de comunidad privada");
+
+    // Charlie (autenticado, no miembro) SÍ puede leer evento de comunidadPublica (ADR-027)
+    await assertSucceeds(
+      getDoc(doc(charlieDb, "eventos", "eventoPublico"))
+    );
+    console.log("✓ Usuario autenticado puede leer eventos de comunidad pública (ADR-027)");
+
+    // Usuario anónimo NO puede leer evento de comunidad pública (requiere autenticación)
+    await assertFails(
+      getDoc(doc(unauthDb, "eventos", "eventoPublico"))
+    );
+    console.log("✓ Usuario anónimo NO puede leer eventos de comunidad pública");
 
     // ==========================================
     // SECCIÓN 4: VALIDACIÓN DE membershipType Y headline (T-162)

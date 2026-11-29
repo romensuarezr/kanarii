@@ -7,16 +7,17 @@
 | ID | Descripción | Tamaño | Estado | Dependencias | Task file |
 |---|---|---|---|---|---|
 | T-172 | Fundación Backend y Reglas: Notificaciones globales, Anuncios Admin, Mensajería 1-a-1 y `residencias` | M | ✅ Hecho | — | `.agents/tasks/task-172.md` |
-| T-173 | Datos Demo Realistas (Mixtos HD/Manual Galáctico + Express T-112, Nodos Completos y Sinergias) | M | ⬜ Pendiente | T-172 | `.agents/tasks/task-173.md` |
+| T-173 | Datos Demo Realistas (Mixtos HD/Manual Galáctico + Express T-112, Nodos Completos y Sinergias) | M | ✅ Hecho | T-172 | `.agents/tasks/task-173.md` |
 | T-174 | Hub de 3 Iconos (Perfil, Notificaciones, Mensajes) + Centro de Notificaciones Operativo y Emisor Admin | M | ⬜ Pendiente | T-172 | `.agents/tasks/task-174.md` |
 | T-175 | Mensajería Privada 1-a-1 MVP + Canal Oficial Admin/Equipo y CTAs en Tarjetas/Pasaportes | L | ⬜ Pendiente | T-172, T-173, T-174 | `.agents/tasks/task-175.md` |
 | T-176 | Edición Modular por Tarjetas y Toggle "Vista Pública" en Perfil/Ficha (+ fix `FichaReadOnly`) | M | ⬜ Pendiente | — | `.agents/tasks/task-176.md` |
+| T-177 | Recalibración de Sinergias (Techo Exprés) y Rediseño de "Mejorar Sinergias" | M | ⬜ Pendiente | T-173 | `.agents/tasks/task-177.md` |
 
 ## Régimen Operativo del Sprint
 > Sellado en el planning tras aprobación humana explícita del operador (Régimen A).
 - **Régimen**: Desatendida
 - **Orden de Carriles (DAG de dependencias)**:
-  - Carril 1 (Núcleo + Social): `T-172` → [`T-173` ║ `T-174`] → `T-175`
+  - Carril 1 (Núcleo + Social): `T-172` → [`T-173` ║ `T-174`] → `T-175` → `T-177`
   - Carril 2 (Perfil Modular Autónomo): `[T-176]`
 - **Sellado en**: 2026-11-29 (Humano / Operador: `A, aprobado`)
 

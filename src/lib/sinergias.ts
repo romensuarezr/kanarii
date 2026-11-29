@@ -13,6 +13,8 @@ export interface SynergyMatch {
   targetLocation?: string;
   targetIsland?: string;
   isSameIsland: boolean;
+  isExpress?: boolean;
+  manualGalacticoInsight?: string;
   kinMayaRelation?: {
     userKin: KinData;
     targetKin: KinData;
@@ -155,6 +157,22 @@ export function calcularSinergia(
   let kinMayaRelation: SynergyMatch['kinMayaRelation'] | undefined;
   const userBirth = getBirthDate(userFicha);
   const targetBirth = getBirthDate(targetFicha);
+  const isExpress = !targetBirth;
+
+  if (isExpress) {
+    keyReasons.push('Perfil Exprés: Conexión por habilidades y propósito mutuo');
+  }
+
+  // Insight del Manual Galáctico si está generado
+  let manualGalacticoInsight: string | undefined;
+  const targetManual = targetFicha.resumenManual?.secciones;
+  if (targetManual) {
+    const rawInsight = targetManual.espejo_tribu?.narrativa || targetManual.adn_astral?.narrativa;
+    if (rawInsight) {
+      manualGalacticoInsight = rawInsight.slice(0, 140) + '...';
+      keyReasons.push('Manual Galáctico disponible');
+    }
+  }
 
   if (userBirth && targetBirth) {
     try {
@@ -318,6 +336,8 @@ export function calcularSinergia(
     targetLocation,
     targetIsland: targetIsland || undefined,
     isSameIsland,
+    isExpress,
+    manualGalacticoInsight,
     kinMayaRelation,
     humanDesignRelation,
     triadSynergy,

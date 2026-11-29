@@ -8,6 +8,7 @@ Solo contiene trabajo pendiente REAL. Lo marcado ✅ ya está implementado.
 - [ ] [MEDIO] **T-174**: Hub de 3 Iconos (Perfil, Notificaciones, Mensajes) + Centro de Notificaciones Operativo y Emisor Admin.
 - [ ] [ALTO] **T-175**: Mensajería Privada 1-a-1 MVP + Canal Oficial Admin/Equipo y CTAs en Tarjetas/Pasaportes.
 - [ ] [MEDIO] **T-176**: Edición Modular por Tarjetas y Toggle "Vista Pública" en Perfil/Ficha (+ fix `FichaReadOnly`).
+- [ ] [MEDIO] **T-177**: Recalibración de Sinergias (Techo Exprés) y Rediseño de "Mejorar Sinergias".
 
 ## ✅ COMPLETADO (última verificación)
 - [x] Interacción detallada Marketplace (ServicioDetailModal implementado)

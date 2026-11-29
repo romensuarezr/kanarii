@@ -61,7 +61,9 @@
     "hdBadge": "Human Design",
     "offersTitle": "Offers what you seek:",
     "needsTitle": "Seeks what you offer:",
-    "sharedKnowledgeTitle": "Shared skills:"
+    "sharedKnowledgeTitle": "Shared skills:",
+    "expressBadge": "Express Profile",
+    "manualBadge": "Galactic Manual"
   },
   "empty": {
     "noMatchesTitle": "No matches for this filter",
