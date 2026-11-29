@@ -5,7 +5,7 @@
 - **Título**: Datos Demo Realistas (Mixtos HD/Manual Galáctico + Express T-112, Nodos Completos y Sinergias)
 - **Sprint**: Sprint 35
 - **Tipo**: Tooling / DX / Demo Data / Sinergias
-- **Estado**: ⬜ Pendiente
+- **Estado**: ✅ Completada
 - **Fecha inicio**: 2026-11-29
 
 ## Diseño macro aprobado en planning
@@ -41,8 +41,8 @@
 - `src/pages/CruceView.tsx`
 
 ## Criterios de Aceptación
-- [ ] `npx tsx scripts/seed-demo.ts --seed` puebla los 4 nodos y las personas mixtas sin errores.
-- [ ] `npx tsx scripts/seed-demo.ts --clean` purga todos los datos demo de todas las colecciones tocadas.
-- [ ] En el Dashboard y Cruce, los miembros con Manual Galáctico muestran compatibilidades y descripciones vivas de sinergia.
-- [ ] Los miembros sin fecha natal se visualizan fluidamente con fallback de perfil exprés sin errores en consola ni romper el cálculo.
-- [ ] `npm run lint` y `npm run build` sin errores.
+- [x] `npx tsx scripts/seed-demo.ts --seed` puebla los 4 nodos y las personas mixtas sin errores.
+- [x] `npx tsx scripts/seed-demo.ts --clean` purga todos los datos demo de todas las colecciones tocadas.
+- [x] En el Dashboard y Cruce, los miembros con Manual Galáctico muestran compatibilidades y descripciones vivas de sinergia.
+- [x] Los miembros sin fecha natal se visualizan fluidamente con fallback de perfil exprés sin errores en consola ni romper el cálculo.
+- [x] `npm run lint` y `npm run build` sin errores.

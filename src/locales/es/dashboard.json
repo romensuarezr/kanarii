@@ -61,7 +61,9 @@
     "hdBadge": "Diseño Humano",
     "offersTitle": "Aporta lo que buscas:",
     "needsTitle": "Busca lo que ofreces:",
-    "sharedKnowledgeTitle": "Saberes afines:"
+    "sharedKnowledgeTitle": "Saberes afines:",
+    "expressBadge": "Perfil Exprés",
+    "manualBadge": "Manual Galáctico"
   },
   "empty": {
     "noMatchesTitle": "No hay resultados en este filtro",
