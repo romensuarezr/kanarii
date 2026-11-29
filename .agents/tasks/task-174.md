@@ -5,7 +5,7 @@
 - **Título**: Hub de 3 Iconos (Perfil, Notificaciones, Mensajes) + Centro de Notificaciones Operativo y Emisor Admin
 - **Sprint**: Sprint 35
 - **Tipo**: Frontend / UX / Notificaciones / Administración
-- **Estado**: ⬜ Pendiente
+- **Estado**: 🟡 En curso
 - **Fecha inicio**: 2026-11-29
 
 ## Diseño macro aprobado en planning
