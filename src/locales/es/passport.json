@@ -37,6 +37,39 @@
     "departed": "ya partió",
     "until": "hasta {{date}}"
   },
+  "membershipTypes": {
+    "custodian": "Custodio/a",
+    "resident": "Residente",
+    "volunteer": "Voluntario/a",
+    "collaborator": "Colaborador/a"
+  },
+  "viewMode": {
+    "self": "Tu vista",
+    "public": "Vista pública",
+    "selfHint": "Estás viendo y editando tu perfil. Los cambios se guardan por tarjeta.",
+    "publicHint": "Así es exactamente como otros miembros de la red ven tu perfil público."
+  },
+  "profileCards": {
+    "headerTitle": "Cabecera y Detalles",
+    "bioTitle": "Sobre mí",
+    "triadTitle": "Tríada Comunitaria",
+    "socialTitle": "Contacto y Redes",
+    "galacticTitle": "Manual Galáctico y Sinergias",
+    "edit": "Editar",
+    "save": "Guardar",
+    "saving": "Guardando...",
+    "cancel": "Cancelar",
+    "name": "Nombre",
+    "headline": "Headline (≤ 45 caracteres)",
+    "headlinePlaceholder": "Oficio o rol principal (ej: Permacultor/a)",
+    "location": "Ubicación",
+    "locationPlaceholder": "Isla o municipio",
+    "bio": "Presentación personal",
+    "bioPlaceholder": "Comparte tu recorrido, motivación y qué te mueve a colaborar en tribu...",
+    "noBio": "Aún no has añadido una presentación personal.",
+    "membership": "Vínculo en el nodo",
+    "emptyField": "Sin especificar"
+  },
   "triad": {
     "title": "Tríada Comunitario-Galáctica",
     "offers": "Ofrendas",
