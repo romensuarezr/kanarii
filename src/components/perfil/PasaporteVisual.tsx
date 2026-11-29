@@ -33,6 +33,7 @@ interface PasaporteVisualProps {
   privacidad?: ConfigPrivacidad;
   onConnect?: () => void;
   onShare?: () => void;
+  onSendMessage?: () => void;
   connectionStatus?: 'none' | 'pending' | 'connected' | 'self';
   isSender?: boolean;
   onAccept?: () => void;
@@ -86,6 +87,7 @@ export default function PasaporteVisual({
   privacidad,
   onConnect,
   onShare,
+  onSendMessage,
   connectionStatus = 'none',
   isSender = false,
   onAccept,
@@ -414,8 +416,8 @@ export default function PasaporteVisual({
           </div>
         )}
 
-        {/* CTA: Call to Action (Cero Jerarquías, Sin mensajería privada directa para transparencia) */}
-        <div className="pt-4 font-sans">
+        {/* CTA: Call to Action con mensajería privada directa 1-a-1 (ADR-028) */}
+        <div className="pt-4 font-sans space-y-2.5">
           {connectionStatus === 'self' ? (
             onShare ? (
               <motion.button
@@ -477,6 +479,19 @@ export default function PasaporteVisual({
             </motion.button>
           )}
           
+          {connectionStatus !== 'self' && onSendMessage && (
+            <motion.button
+              type="button"
+              whileHover={{ scale: 1.02 }}
+              whileTap={{ scale: 0.98 }}
+              onClick={onSendMessage}
+              className="w-full bg-forest-deep text-white py-3.5 px-6 rounded-[24px] font-bold text-center flex items-center justify-center gap-2 shadow-sm hover:opacity-95 transition-all cursor-pointer text-sm"
+            >
+              <MessageCircle size={18} />
+              <span>{t('sendMessage', 'Enviar mensaje')}</span>
+            </motion.button>
+          )}
+
           <p className="text-center text-[10px] text-[#A5A58D] mt-3 font-mono uppercase tracking-wider">
             {t('disclaimer')}
           </p>

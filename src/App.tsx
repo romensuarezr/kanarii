@@ -149,6 +149,9 @@ function ProtectedRoute({
 import { PwaUpdatePrompt } from './components/PwaUpdatePrompt';
 import { AcuerdosProvider } from './contexts/AcuerdosContext';
 import { TopBarProvider } from './contexts/TopBarContext';
+import { MessagesProvider } from './contexts/MessagesContext';
+import { MessagesDrawer } from './components/messages/MessagesDrawer';
+import { ChatThreadWindow } from './components/messages/ChatThreadWindow';
 import { TopBar } from './components/layout/TopBar';
 
 export default function App() {
@@ -158,8 +161,12 @@ export default function App() {
         <BrowserRouter>
           <AcuerdosProvider>
             <TopBarProvider>
-              <AppContent />
-              <PwaUpdatePrompt />
+              <MessagesProvider>
+                <AppContent />
+                <MessagesDrawer />
+                <ChatThreadWindow />
+                <PwaUpdatePrompt />
+              </MessagesProvider>
             </TopBarProvider>
           </AcuerdosProvider>
         </BrowserRouter>

@@ -63,6 +63,7 @@
   "pending": "Connection Pending (Sent)",
   "accept": "Accept Connection",
   "connect": "Connect via Noticeboard",
+  "sendMessage": "Send message",
   "disclaimer": "Cooperative communication builds mutual trust",
   "shareTitle": "Share Passport",
   "shareDesc": "Invite others to view this community profile",

@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
 import { motion } from 'motion/react';
-import { MapPin, Zap, ArrowRight, Sparkles, Check, HeartHandshake, UserPlus } from 'lucide-react';
+import { MapPin, Zap, ArrowRight, Sparkles, Check, HeartHandshake, UserPlus, MessageSquare } from 'lucide-react';
 import { SynergyMatch } from '../../lib/sinergias';
 import { ContactActions } from '../perfil/ContactActions';
 import { useTranslation } from 'react-i18next';
 import { ConnectModal } from './ConnectModal';
+import { useMessages } from '../../contexts/MessagesContext';
 
 export interface SynergyCardProps {
   match: SynergyMatch;
@@ -14,6 +15,7 @@ export interface SynergyCardProps {
 
 export function SynergyCard({ match, onOpenPassport, className = '' }: SynergyCardProps) {
   const { t } = useTranslation('dashboard');
+  const { openConversation } = useMessages();
   const [isConnectOpen, setIsConnectOpen] = useState(false);
 
   const initial = match.targetName ? match.targetName.trim().charAt(0).toUpperCase() : 'M';
@@ -179,6 +181,25 @@ export function SynergyCard({ match, onOpenPassport, className = '' }: SynergyCa
         </button>
 
         <div className="flex items-center gap-2">
+          {match.targetUserId && (
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                openConversation(match.targetUserId, {
+                  displayName: match.targetName,
+                  photoURL: match.targetAvatar,
+                  headline: match.targetRole,
+                });
+              }}
+              title={t('card.sendMessage', { defaultValue: 'Enviar mensaje' })}
+              aria-label={t('card.sendMessage', { defaultValue: 'Enviar mensaje' })}
+              className="p-1.5 rounded-xl bg-sand-light hover:bg-forest-deep/10 text-forest-deep border border-border transition-colors cursor-pointer"
+            >
+              <MessageSquare size={14} />
+            </button>
+          )}
+
           <button
             type="button"
             onClick={(e) => {
