@@ -37,6 +37,39 @@
     "departed": "already departed",
     "until": "until {{date}}"
   },
+  "membershipTypes": {
+    "custodian": "Custodian",
+    "resident": "Resident",
+    "volunteer": "Volunteer",
+    "collaborator": "Collaborator"
+  },
+  "viewMode": {
+    "self": "Your view",
+    "public": "Public view",
+    "selfHint": "You are viewing and editing your profile. Changes are saved per card.",
+    "publicHint": "This is exactly how other network members see your public profile."
+  },
+  "profileCards": {
+    "headerTitle": "Header & Details",
+    "bioTitle": "About me",
+    "triadTitle": "Community Triad",
+    "socialTitle": "Contact & Social",
+    "galacticTitle": "Galactic Guide & Synergies",
+    "edit": "Edit",
+    "save": "Save",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "name": "Name",
+    "headline": "Headline (≤ 45 chars)",
+    "headlinePlaceholder": "Main craft or role (e.g. Permaculturist)",
+    "location": "Location",
+    "locationPlaceholder": "Island or municipality",
+    "bio": "Personal bio",
+    "bioPlaceholder": "Share your journey, motivation and what drives you to collaborate in community...",
+    "noBio": "No personal bio added yet.",
+    "membership": "Bond in node",
+    "emptyField": "Not specified"
+  },
   "triad": {
     "title": "Community & Cosmic Triad",
     "offers": "Offerings",

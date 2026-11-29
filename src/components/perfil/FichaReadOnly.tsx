@@ -4,6 +4,7 @@ import { Fingerprint, Sparkles, Users, HeartPulse, History, Globe, Eye, Copy, Ed
 import { ContactActions } from './ContactActions';
 import { TelegramIcon } from '../ui/BrandIcons';
 import { Ficha, FichaDatosPersona, getTriadaFromFicha } from '../../lib/appService';
+import { normalizeMembershipType } from '../../lib/services/members';
 import { calcularKin } from '../../lib/kinMaya';
 import { useTranslation } from 'react-i18next';
 
@@ -140,25 +141,41 @@ export function FichaReadOnly({
                   </button>
                 </div>
               )}
-              {datos?.rol && (
-                <div className="flex">
-                  {datos.rol === 'propietario' && <span className="px-3 py-1 bg-green-800 text-white rounded-full text-xs font-medium">{t('roleLabels.owner')}</span>}
-                  {datos.rol === 'miembro' && <span className="px-3 py-1 bg-green-600 text-white rounded-full text-xs font-medium">{t('roleLabels.member')}</span>}
-                  {datos.rol === 'voluntario' && (
-                    <span className={`px-3 py-1 rounded-full text-xs font-medium ${
-                      datos.fechaSalida && new Date(datos.fechaSalida) < new Date() 
-                        ? 'bg-teal-50 text-teal-700 border border-teal-200 opacity-80'
-                        : 'bg-teal-600 text-white'
-                    }`}>
-                      {t('roleLabels.volunteer')} {datos.fechaSalida ? (
-                        new Date(datos.fechaSalida) < new Date()
-                          ? `· ${t('roleLabels.departed')}`
-                          : `· ${t('roleLabels.until', { date: new Date(datos.fechaSalida).toLocaleDateString(currentLocale === 'en' ? 'en-US' : 'es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) })}`
-                      ) : ''}
-                    </span>
-                  )}
-                </div>
-              )}
+              {(datos?.rol || (datos as any)?.membershipType) && (() => {
+                const membershipType = normalizeMembershipType((datos as any)?.membershipType || datos?.rol);
+                return (
+                  <div className="flex">
+                    {membershipType === 'custodian' && (
+                      <span className="px-3 py-1 bg-forest-deep text-white rounded-full text-xs font-medium">
+                        {t('membershipTypes.custodian', { defaultValue: 'Custodio/a' })}
+                      </span>
+                    )}
+                    {membershipType === 'resident' && (
+                      <span className="px-3 py-1 bg-forest-mid text-white rounded-full text-xs font-medium">
+                        {t('membershipTypes.resident', { defaultValue: 'Residente' })}
+                      </span>
+                    )}
+                    {membershipType === 'volunteer' && (
+                      <span className={`px-3 py-1 rounded-full text-xs font-medium ${
+                        datos.fechaSalida && new Date(datos.fechaSalida) < new Date() 
+                          ? 'bg-teal-50 text-teal-700 border border-teal-200 opacity-80'
+                          : 'bg-teal-600 text-white'
+                      }`}>
+                        {t('membershipTypes.volunteer', { defaultValue: 'Voluntario/a' })} {datos.fechaSalida ? (
+                          new Date(datos.fechaSalida) < new Date()
+                            ? `· ${t('roleLabels.departed', { defaultValue: 'ya partió' })}`
+                            : `· ${t('roleLabels.until', { defaultValue: 'hasta {{date}}', date: new Date(datos.fechaSalida).toLocaleDateString(currentLocale === 'en' ? 'en-US' : 'es-ES', { day: 'numeric', month: 'short', year: 'numeric' }) })}`
+                        ) : ''}
+                      </span>
+                    )}
+                    {membershipType === 'collaborator' && (
+                      <span className="px-3 py-1 bg-sand-medium text-text-strong rounded-full text-xs font-medium">
+                        {t('membershipTypes.collaborator', { defaultValue: 'Colaborador/a' })}
+                      </span>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           </div>
           <div className="flex gap-2">
