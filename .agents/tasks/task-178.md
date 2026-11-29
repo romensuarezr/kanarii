@@ -5,7 +5,7 @@
 - **Título**: Fix Activación y Portal de Módulos de Nodo (Z-Index Portal & Persistencia Firestore)
 - **Sprint**: Sprint 35
 - **Tipo**: Bugfix / Frontend / UI / Firestore
-- **Estado**: 🟡 En curso
+- **Estado**: ✅ Completada
 - **Fecha inicio**: 2026-11-29
 
 ## Diseño macro aprobado en planning

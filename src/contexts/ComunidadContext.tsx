@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
-import { Comunidad, getComunidad, listenComunidades, seedArteara } from '../lib/appService';
+import { Comunidad, getComunidad, listenComunidad, listenComunidades, seedArteara } from '../lib/appService';
 import { useAuth } from './AuthContext';
 
 interface ComunidadContextType {
@@ -178,7 +178,7 @@ export const ComunidadProvider: React.FC<{ children: React.ReactNode }> = ({ chi
     prevCommunityIdsRef.current = ids;
   }, [appUser, status, loadingCommunity, currentCommunityId, comunidad]);
 
-  // Cargar datos de la comunidad actual
+  // Cargar y escuchar en tiempo real los datos de la comunidad activa
   useEffect(() => {
     // Guardia: no intentar cargar si no hay un ID válido
     if (!currentCommunityId) {
@@ -187,19 +187,13 @@ export const ComunidadProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       return;
     }
 
-    const loadComunidad = async () => {
-      setLoading(true);
-      try {
-        const data = await getComunidad(currentCommunityId);
-        setComunidad(data);
-      } catch (e) {
-        console.error("Error loading community details:", e);
-        setComunidad(null);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadComunidad();
+    setLoading(true);
+    const unsubscribe = listenComunidad(currentCommunityId, (data) => {
+      setComunidad(data);
+      setLoading(false);
+    });
+
+    return () => unsubscribe();
   }, [currentCommunityId]);
 
   return (
