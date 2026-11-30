@@ -57,13 +57,17 @@ NO_ORCA=false
 AGY_TIMEOUT=60
 NO_AGY=false
 MOCK_RESPONSE=""
+CLI_MODEL=""
+DIFF_TARGET=""
 
 for arg in "$@"; do
   if [ "$arg" = "-h" ] || [ "$arg" = "--help" ]; then
     show_help "deliberate-plan.sh" \
-      "bash scripts/agent/deliberate-plan.sh --plan <PATH> [--task-id <ID>] [--output <PATH>] [--timeout <SEG>] [--orca-timeout <SEG>] [--agy-timeout <SEG>] [--no-agy] [--no-orca] [--json]" \
+      "bash scripts/agent/deliberate-plan.sh [--plan <PATH>] [--diff <TARGET>] [--model <NAME>] [--task-id <ID>] [--output <PATH>] [--timeout <SEG>] [--orca-timeout <SEG>] [--agy-timeout <SEG>] [--no-agy] [--no-orca] [--json]" \
       "Motor determinista de arbitraje Coder-Reviewer: audita el borrador del plan en 4 niveles (Antigravity CLI -> Orca ADE -> Cascada HTTP -> SIN_REVISOR)." \
       "--plan <PATH>        Ruta al archivo borrador del plan (ej: .agents/context/plan-draft.md)." \
+      "--diff <TARGET>      Audita diff post-implementación (archivo o rango git, ej: HEAD~1)." \
+      "--model <NAME>       Modelo de IA para el revisor (ej: gemini-4-hydrogen-medium, claude-sonnet-4-6)." \
       "--task-id <ID>       ID de la tarea activa (ej: T-135)." \
       "--output <PATH>      Ruta de destino del veredicto estructurado (defecto: .agents/context/plan-deliberation.json)." \
       "--timeout <SEG>      Timeout para la cascada HTTP en segundos (defecto: 5s)." \
@@ -86,6 +90,16 @@ while [[ $# -gt 0 ]]; do
     --timeout) TIMEOUT="$2"; shift 2 ;;
     --orca-timeout) ORCA_TIMEOUT="$2"; shift 2 ;;
     --agy-timeout) AGY_TIMEOUT="$2"; shift 2 ;;
+    --model) CLI_MODEL="$2"; shift 2 ;;
+    --diff)
+      if [[ $# -gt 1 && ! "$2" =~ ^-- ]]; then
+        DIFF_TARGET="$2"
+        shift 2
+      else
+        DIFF_TARGET="HEAD~1"
+        shift 1
+      fi
+      ;;
     --no-agy) NO_AGY=true; shift ;;
     --no-orca) NO_ORCA=true; shift ;;
     --mock) MOCK_RESPONSE="$2"; shift 2 ;;
@@ -99,18 +113,55 @@ if [ "$TASK_ID" != "T-UNKNOWN" ] && [[ ! "$TASK_ID" =~ ^T- ]]; then
   TASK_ID="T-${TASK_ID}"
 fi
 
-# Resolución de plan (T-143): --plan explícito manda siempre.
-# Si no se pasó --plan, resolución caller-driven: si hay TASK_ID y existe plan-draft-${TASK_ID}.md, se usa;
-# de lo contrario, cae a plan-draft.md.
+# Resolución de plan (T-143, T-238, T-244): --plan explícito manda siempre.
+# Si no se pasó --plan:
+#   1. En modo --diff con TASK_ID, buscar el task file correspondiente (activo o archivado).
+#   2. Si existe plan-draft-${TASK_ID}.md, se usa.
+#   3. plan-draft.md solo se usa si contiene el TASK_ID activo o TASK_ID es T-UNKNOWN (evita contaminación).
+#   4. Fallback al task file correspondiente si no hay borrador.
 if [ -z "$PLAN_FILE" ]; then
-  if [ "$TASK_ID" != "T-UNKNOWN" ] && [ -f "$ROOT_DIR/.agents/context/plan-draft-${TASK_ID}.md" ]; then
-    PLAN_FILE="$ROOT_DIR/.agents/context/plan-draft-${TASK_ID}.md"
-  elif [ -f "$ROOT_DIR/.agents/context/plan-draft.md" ]; then
-    PLAN_FILE="$ROOT_DIR/.agents/context/plan-draft.md"
-  else
-    echo "❌ Error: Argumento --plan <PATH> es obligatorio o debe existir borrador en .agents/context/." >&2
-    exit 64
+  if [ -n "$DIFF_TARGET" ] && [ "$TASK_ID" != "T-UNKNOWN" ]; then
+    TASK_NUM="${TASK_ID#T-}"
+    for cand in \
+      "$ROOT_DIR/.agents/tasks/task-${TASK_NUM}.md" \
+      "$ROOT_DIR/.agents/tasks/task-${TASK_ID}.md" \
+      "$ROOT_DIR/.agents/tasks/_archived/task-${TASK_NUM}.md" \
+      "$ROOT_DIR/.agents/tasks/_archived/task-${TASK_ID}.md"; do
+      if [ -f "$cand" ]; then
+        PLAN_FILE="$cand"
+        break
+      fi
+    done
   fi
+
+  if [ -z "$PLAN_FILE" ] && [ "$TASK_ID" != "T-UNKNOWN" ] && [ -f "$ROOT_DIR/.agents/context/plan-draft-${TASK_ID}.md" ]; then
+    PLAN_FILE="$ROOT_DIR/.agents/context/plan-draft-${TASK_ID}.md"
+  fi
+
+  if [ -z "$PLAN_FILE" ] && [ -f "$ROOT_DIR/.agents/context/plan-draft.md" ]; then
+    if [ "$TASK_ID" = "T-UNKNOWN" ] || grep -q -i "$TASK_ID" "$ROOT_DIR/.agents/context/plan-draft.md" 2>/dev/null; then
+      PLAN_FILE="$ROOT_DIR/.agents/context/plan-draft.md"
+    fi
+  fi
+
+  if [ -z "$PLAN_FILE" ] && [ "$TASK_ID" != "T-UNKNOWN" ]; then
+    TASK_NUM="${TASK_ID#T-}"
+    for cand in \
+      "$ROOT_DIR/.agents/tasks/task-${TASK_NUM}.md" \
+      "$ROOT_DIR/.agents/tasks/task-${TASK_ID}.md" \
+      "$ROOT_DIR/.agents/tasks/_archived/task-${TASK_NUM}.md" \
+      "$ROOT_DIR/.agents/tasks/_archived/task-${TASK_ID}.md"; do
+      if [ -f "$cand" ]; then
+        PLAN_FILE="$cand"
+        break
+      fi
+    done
+  fi
+fi
+
+if [ -z "$PLAN_FILE" ]; then
+  echo "❌ Error: Argumento --plan <PATH> es obligatorio o debe existir borrador en .agents/context/." >&2
+  exit 64
 fi
 
 if [ ! -f "$PLAN_FILE" ]; then
@@ -309,6 +360,7 @@ orca_role = "qa-judge"
 agy_timeout = int('"$AGY_TIMEOUT"')
 agy_enabled = True
 agy_effort = "low"
+agy_model = ""
 
 if os.path.isfile(routing_file):
     try:
@@ -343,7 +395,12 @@ if os.path.isfile(routing_file):
                 except Exception:
                     pass
 
-        # Configuración declarativa de agy_revisor (T-152)
+        # Configuración declarativa de agy_revisor (T-152, T-238)
+        agy_model = ""
+        preferred_model = delib_cfg.get("preferred_model")
+        if preferred_model and preferred_model != "auto":
+            agy_model = str(preferred_model)
+
         agy_cfg = delib_cfg.get("agy_revisor", {}) or delib_cfg.get("antigravity_reviewer", {})
         if isinstance(agy_cfg, dict):
             if "enabled" in agy_cfg:
@@ -355,6 +412,8 @@ if os.path.isfile(routing_file):
                     pass
             if "effort" in agy_cfg and agy_cfg["effort"]:
                 agy_effort = str(agy_cfg["effort"])
+            if "model" in agy_cfg and agy_cfg["model"]:
+                agy_model = str(agy_cfg["model"])
     except Exception:
         pass
 
@@ -449,6 +508,7 @@ out = {
     "agy_timeout": agy_timeout,
     "agy_enabled": agy_enabled,
     "agy_effort": agy_effort,
+    "agy_model": agy_model,
     "tiers": resolved_tiers
 }
 print(json.dumps(out))
@@ -458,7 +518,9 @@ print(json.dumps(out))
 CONFIG_DATA=$(resolve_deliberation_config)
 AGY_ENABLED=$(python3 -c 'import json, sys; print("true" if json.loads(sys.argv[1]).get("agy_enabled", True) else "false")' "$CONFIG_DATA" 2>/dev/null || echo "true")
 AGY_TIMEOUT=$(python3 -c 'import json, sys; print(json.loads(sys.argv[1]).get("agy_timeout", 60))' "$CONFIG_DATA" 2>/dev/null || echo 60)
-AGY_EFFORT=$(python3 -c 'import json, sys; print(json.loads(sys.argv[1]).get("agy_effort", "low"))' "$CONFIG_DATA" 2>/dev/null || echo "low")
+AGY_EFFORT=$(python3 -c 'import json, sys; print(json.loads(sys.argv[1]).get("agy_effort", "medium"))' "$CONFIG_DATA" 2>/dev/null || echo "medium")
+AGY_MODEL_CFG=$(python3 -c 'import json, sys; print(json.loads(sys.argv[1]).get("agy_model", ""))' "$CONFIG_DATA" 2>/dev/null || echo "")
+AGY_MODEL="${CLI_MODEL:-${AGY_MODEL_OVERRIDE:-${AGY_MODEL_CFG:-gemini-4-hydrogen-medium}}}"
 ORCA_ENABLED=$(python3 -c 'import json, sys; print("true" if json.loads(sys.argv[1]).get("orca_enabled", False) else "false")' "$CONFIG_DATA" 2>/dev/null || echo "false")
 ORCA_AGENT=$(python3 -c 'import json, sys; print(json.loads(sys.argv[1]).get("orca_agent", "opencode"))' "$CONFIG_DATA" 2>/dev/null || echo "opencode")
 ORCA_ROLE=$(python3 -c 'import json, sys; print(json.loads(sys.argv[1]).get("orca_role", "qa-judge"))' "$CONFIG_DATA" 2>/dev/null || echo "qa-judge")
@@ -648,7 +710,11 @@ SPEC_TEXT=""
 SPEC_ROLE="$ORCA_ROLE"
 SPEC_GEN="$SCRIPT_DIR/lib/generate-reviewer-spec.sh"
 if [ -f "$SPEC_GEN" ] && [ -x "$SPEC_GEN" ]; then
-  SPEC_DATA="$("$SPEC_GEN" --task-id "$TASK_ID" --plan "$PLAN_FILE" --json 2>/dev/null || true)"
+  SPEC_ARGS=(--task-id "$TASK_ID" --plan "$PLAN_FILE" --json)
+  if [ -n "$DIFF_TARGET" ]; then
+    SPEC_ARGS+=(--diff "$DIFF_TARGET")
+  fi
+  SPEC_DATA="$("$SPEC_GEN" "${SPEC_ARGS[@]}" 2>/dev/null || true)"
   SPEC_TEXT="$(python3 -c 'import json, sys; d=json.loads(sys.argv[1]); print(d.get("spec", ""))' "$SPEC_DATA" 2>/dev/null || true)"
   SPEC_ROLE="$(python3 -c 'import json, sys; d=json.loads(sys.argv[1]); print(d.get("role", "qa-judge"))' "$SPEC_DATA" 2>/dev/null || echo "$ORCA_ROLE")"
 fi
@@ -671,7 +737,7 @@ if [ -z "$RAW_REVIEW" ] && [ "$AGY_ENABLED" = "true" ]; then
     PRE_STATUS=""
     if git -C "$ROOT_DIR" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
       PRE_STATUS="$(git -C "$ROOT_DIR" status --porcelain 2>/dev/null || true)"
-      if [ -n "$PRE_STATUS" ] && [ "${AGY_ALLOW_DIRTY:-0}" != "1" ]; then
+      if [ -n "$PRE_STATUS" ] && [ "${AGY_ALLOW_DIRTY:-0}" != "1" ] && [ -z "$DIFF_TARGET" ]; then
         echo "❌ ERROR (Centinela PRE): Working tree sucio detectado antes de invocar agy. Deliberación abortada." >&2
         echo "$PRE_STATUS" >&2
         exit 1
@@ -701,10 +767,13 @@ if [ -z "$RAW_REVIEW" ] && [ "$AGY_ENABLED" = "true" ]; then
 
       AGY_RAW_OUT=""
       AGY_RC=0
-      AGY_EFFORT="${AGY_EFFORT:-low}"
+      AGY_EFFORT="${AGY_EFFORT:-medium}"
       AGY_CMD=("$AGY_BIN" --print "$AGY_DIRECT" --output-format json --disable-slash-commands)
       if [ -z "${AGY_BIN_OVERRIDE:-}" ]; then
         AGY_CMD+=(--effort "$AGY_EFFORT")
+        if [ -n "$AGY_MODEL" ]; then
+          AGY_CMD+=(--model "$AGY_MODEL")
+        fi
       fi
       AGY_RAW_OUT="$(portable_timeout "$AGY_TIMEOUT" env -i "${ENV_WHITELIST[@]}" "${AGY_CMD[@]}" 2>/dev/null)" || AGY_RC=$?
 
@@ -1149,6 +1218,91 @@ print(json.dumps(d.get("skills_evaluation", {})))
 fi
 
 # ==============================================================================
+# 5b. VALIDACIÓN DETERMINISTA DE CAJA DE ARCHIVOS SOBRE EL DIFF (T-253)
+# ==============================================================================
+if [ -n "$DIFF_TARGET" ] && [ "$FINAL_VERDICT" != "SIN_REVISOR" ]; then
+  BOX_CHECK_RESULT=$(python3 -c '
+import os, sys, json, subprocess, re
+
+root = "'"$ROOT_DIR"'"
+task_id = "'"$TASK_ID"'"
+diff_target = "'"$DIFF_TARGET"'"
+task_num = task_id.replace("T-", "")
+
+task_file = None
+for cand in [
+    os.path.join(root, ".agents", "tasks", f"task-{task_num}.md"),
+    os.path.join(root, ".agents", "tasks", f"task-{task_id}.md"),
+    os.path.join(root, ".agents", "tasks", "_archived", f"task-{task_num}.md"),
+    os.path.join(root, ".agents", "tasks", "_archived", f"task-{task_id}.md"),
+]:
+    if os.path.isfile(cand):
+        task_file = cand
+        break
+
+authorized_files = set()
+if task_file:
+    with open(task_file, "r", encoding="utf-8") as f:
+        content = f.read()
+    m = re.search(r"## Caja de archivos.*?(?=\n## |\Z)", content, re.S)
+    if m:
+        caja = m.group(0)
+        authorized_files = set(re.findall(r"^\s*-\s*`([^`]+)`", caja, re.M))
+
+modified_files = []
+try:
+    cmd = ["git", "-C", root, "diff", "--name-only", diff_target]
+    out = subprocess.check_output(cmd, text=True, stderr=subprocess.DEVNULL)
+    modified_files = [line.strip() for line in out.splitlines() if line.strip()]
+except Exception:
+    pass
+
+violations = []
+for mf in modified_files:
+    if (mf.startswith(".agents/tasks/") or 
+        mf.startswith("docs/sprints/") or 
+        mf.startswith(".agents/context/") or 
+        mf == ".agent-session.lock" or 
+        mf == "changelog.md" or 
+        mf == "roadmap.md"):
+        continue
+    if mf not in authorized_files:
+        violations.append(mf)
+
+res = {
+    "has_violations": len(violations) > 0,
+    "violations": violations
+}
+print(json.dumps(res))
+' 2>/dev/null || echo '{"has_violations": false, "violations": []}')
+
+  HAS_BOX_VIOLATIONS=$(python3 -c 'import json, sys; d=json.loads(sys.argv[1]); print("1" if d.get("has_violations") else "0")' "$BOX_CHECK_RESULT" 2>/dev/null || echo "0")
+  if [ "$HAS_BOX_VIOLATIONS" = "1" ]; then
+    BOX_VIOLATIONS_LIST=$(python3 -c 'import json, sys; d=json.loads(sys.argv[1]); print(", ".join(d.get("violations", [])))' "$BOX_CHECK_RESULT" 2>/dev/null || echo "")
+    FINAL_VERDICT="REVISADO_CON_CAMBIOS"
+    OBJECTIONS=$(python3 -c '
+import json, sys
+try:
+    objs = json.loads(sys.argv[1]) if sys.argv[1].strip() else []
+except Exception:
+    objs = []
+v_list = sys.argv[2]
+objs.append(f"Violación determinista de Caja de archivos: los siguientes archivos modificados no están en la lista autorizada del task file: {v_list}")
+print(json.dumps(objs))
+' "$OBJECTIONS" "$BOX_VIOLATIONS_LIST" 2>/dev/null || echo '["Violacion determinista de Caja de archivos"]')
+    CORRECTIONS=$(python3 -c '
+import json, sys
+try:
+    corrs = json.loads(sys.argv[1]) if sys.argv[1].strip() else []
+except Exception:
+    corrs = []
+corrs.append("Revertir los archivos modificados fuera de la Caja de archivos o actualizar la lista autorizada en el task file.")
+print(json.dumps(corrs))
+' "$CORRECTIONS" 2>/dev/null || echo '["Revertir archivos fuera de caja"]')
+  fi
+fi
+
+# ==============================================================================
 # 6. EMISIÓN DE ARTEFACTO Y SALIDA ESTRUCTURADA
 # ==============================================================================
 mkdir -p "$(dirname "$OUTPUT_FILE")"
@@ -1168,6 +1322,9 @@ data = {
     "verdict": "'"$FINAL_VERDICT"'",
     "role": "'"$EVALUATOR_ROLE"'",
     "evaluator_tier": "'"$EVALUATION_TIER"'",
+    "model": "'"${AGY_MODEL:-}"'",
+    "diff_audited": True if "'"$DIFF_TARGET"'" else False,
+    "diff_verdict": "'"$FINAL_VERDICT"'" if "'"$DIFF_TARGET"'" else None,
     "rounds_executed": '"$ROUND"',
     "timeout_seconds": '"$TIMEOUT"',
     "design_summary": """'"$DESIGN_SUMMARY"'""",

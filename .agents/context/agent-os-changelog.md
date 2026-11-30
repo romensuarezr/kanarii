@@ -9,6 +9,103 @@ Historial de cambios y releases del núcleo de Agent OS.
 4. **Única fuente de verdad**: `changelog.md` es la única fuente canónica de versiones; no se duplica la versión estática en ningún otro archivo.
 5. **Breaking Changes**: Los cambios breaking incrementan `MAJOR` (ej. `2.0.0`), documentándose con su correspondiente ADR en `docs/adrs/`.
 
+## [1.44.0] — sprint-48 — 2026-11-30
+
+### ✨ Features
+
+- feat(T-255): validacion e2e del flujo completo con workers opencode y minisprint demo
+- feat(T-254): heuristica y rol evaluador de memoria arquitectonica con adr-advisor
+- feat(T-253): compuerta pre-merge de diff con deliberate-plan en close-task
+- feat(T-252): auditoria de gobernanza, roles y paralelismo en orchestration-report
+- feat(T-251): endurecimiento y verificacion de promote-to-main con dry-run y suite completa
+- feat(T-250): cliente cli bytebox.sh y skill bytebox-curator
+- feat(T-249): generacion automatica de skills-manifest en close-sprint
+- feat(T-248): homologacion y actualizacion de herramientas de flota hermes e infisical
+- feat(T-247): deduplicacion de inbox, validacion integral control plane y cierre de sprint
+- feat(T-246): aislamiento de workers en contenedor no-root y bloque f
+- feat(T-245): auditoria dinamica de uis publicas con playwright y axe-core
+- feat(T-244): remediacion de hallazgos del revisor adversarial en scripts core
+- feat(T-243): activacion operativa de paralelismo C=2 y merge multi-carril
+
+### 🐛 Bug Fixes
+
+- fix(sprint): ignorar reportes demo y trial en resolucion de sprint activo
+- fix(tasks): remover skills reservadas de evaluacion en definicion de tareas
+- fix(research): sanitizar referencia a URL de SearXNG para higiene de frontera
+
+### 📚 Documentación
+
+- docs(planning): materializar sprint-46 y tareas T-243 a T-247
+
+### 🔧 Mantenimiento
+
+- chore(T-254): preparar task-254 y branch de trabajo
+- chore(sprint-48): sellar regimen desatendido y aprobacion macro de tareas T-252..T-255
+- chore(sprint-48): actualizar T-255 a prueba E2E con workers OpenCode y evaluador en mini-sprint demo
+- chore(sprint-48): planificar sprint 48 y tareas T-252..T-255 con investigacion SearXNG
+- chore: archive sprint-47 [v1.43.0]
+- chore(sprint-47): planificar sprint 47 y tareas T-248..T-251
+- chore: archive sprint-46 [v1.42.0]
+
+## [1.43.0] — sprint-47 — 2026-11-30
+
+### ✨ Features
+
+- feat(T-251): endurecimiento y verificacion de promote-to-main con dry-run y suite completa
+- feat(T-250): cliente cli bytebox.sh y skill bytebox-curator
+- feat(T-249): generacion automatica de skills-manifest en close-sprint
+- feat(T-248): homologacion y actualizacion de herramientas de flota hermes e infisical
+- feat(T-247): deduplicacion de inbox, validacion integral control plane y cierre de sprint
+- feat(T-246): aislamiento de workers en contenedor no-root y bloque f
+- feat(T-245): auditoria dinamica de uis publicas con playwright y axe-core
+- feat(T-244): remediacion de hallazgos del revisor adversarial en scripts core
+- feat(T-243): activacion operativa de paralelismo C=2 y merge multi-carril
+
+### 📚 Documentación
+
+- docs(planning): materializar sprint-46 y tareas T-243 a T-247
+
+### 🔧 Mantenimiento
+
+- chore(sprint-47): planificar sprint 47 y tareas T-248..T-251
+- chore: archive sprint-46 [v1.42.0]
+
+## [1.42.0] — sprint-46 — 2026-11-29
+
+### ✨ Features
+
+- feat(T-247): deduplicacion de inbox, validacion integral control plane y cierre de sprint
+- feat(T-246): aislamiento de workers en contenedor no-root y bloque f
+- feat(T-245): auditoria dinamica de uis publicas con playwright y axe-core
+- feat(T-244): remediacion de hallazgos del revisor adversarial en scripts core
+- feat(T-243): activacion operativa de paralelismo C=2 y merge multi-carril
+
+### 📚 Documentación
+
+- docs(planning): materializar sprint-46 y tareas T-243 a T-247
+
+## [1.41.0] — sprint-45 — 2026-11-29
+
+### ✨ Features
+
+- feat(T-242): absorcion de actualizaciones de flota (hermes e infisical) y validacion integral
+- feat(T-240): bateria de calibracion de paralelismo de workers (C=2 y hydrogen)
+- feat(T-239): auditoria heuristica de seguridad para uis publicas
+- feat(T-238): revisor adversarial con hydrogen y auditoria de diffs
+- feat: promote brevo-transactional-email (skill) from romensuarez-web
+- feat: promote cloudflare-admin (skill) from romensuarez-web
+- feat: promote twenty-crm-admin (skill) from romensuarez-web
+
+### 🐛 Bug Fixes
+
+- fix(T-241): correccion de anomalias del harness del core
+- fix(homepage): support direct url in infisical, healthz ping in twenty, and portfolio card
+
+### 📚 Documentación
+
+- docs(planning): materializar sprint-45 y tareas T-238 a T-242
+- docs(skills): catalog twenty-crm-admin, cloudflare-admin and brevo-transactional-email in skills-manifest
+
 ## [1.40.0] — sprint-44 — 2026-11-21
 
 ### ✨ Features
@@ -2024,6 +2121,10 @@ Historial de cambios y releases del núcleo de Agent OS.
   - `inventory-check.sh` y `update-mvp-tracker.sh`.
 - **Workflows Base**: `session-start.md`, `session-close.md`, `sprint-planning.md`, `changelog.md`, `honesto.md`.
 
+[1.44.0]: https://github.com/romensuarezr/agent-os/compare/v1.41.0...v1.44.0
+[1.43.0]: https://github.com/romensuarezr/agent-os/compare/v1.41.0...v1.43.0
+[1.42.0]: https://github.com/romensuarezr/agent-os/compare/v1.41.0...v1.42.0
+[1.41.0]: https://github.com/romensuarezr/agent-os/compare/v1.40.0...v1.41.0
 [1.40.0]: https://github.com/romensuarezr/agent-os/compare/v1.38.0...v1.40.0
 [1.39.0]: https://github.com/romensuarezr/agent-os/compare/v1.38.0...v1.39.0
 [1.38.0]: https://github.com/romensuarezr/agent-os/compare/v1.37.0...v1.38.0

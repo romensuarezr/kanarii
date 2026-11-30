@@ -18,6 +18,7 @@ for arg in "$@"; do
       "[TASK_ID]                Identificador opcional de la tarea (por defecto se deduce del nombre de la rama feat/T-XXX-...)" \
       "[mensaje]                Mensaje opcional de commit (por defecto: 'tipo(TASK_ID): descripcion')" \
       "-m, --message            Flag alternativo para especificar el mensaje de commit" \
+      "--skip-diff-review       Omite la compuerta de evaluación de diff previa al commit" \
       "-h, --help               Muestra este mensaje de ayuda" \
       "ejemplo: bash scripts/agent/close-task.sh" \
       "ejemplo: bash scripts/agent/close-task.sh \"feat(scope): descripcion\"" \
@@ -41,6 +42,10 @@ while [ $# -gt 0 ]; do
     -m|--message)
       shift
       CUSTOM_MSG="${1:-}"
+      shift
+      ;;
+    --skip-diff-review)
+      SKIP_DIFF_REVIEW=1
       shift
       ;;
     T-[0-9]*|[0-9]*)
@@ -143,7 +148,70 @@ else
   echo -e "${YELLOW}⚠️  SKIP_SPRINT_CHECK=1 activo — guardia de sprint omitida.${NC}"
 fi
 
-# 1c. Eliminar lock ANTES del stage (evita que quede incluido en el commit)
+# 1c. Compuerta de Evaluación Pre-Merge de Diff (T-253)
+if [ "${SKIP_DIFF_REVIEW:-0}" != "1" ]; then
+  DELIBERATE_SCRIPT="$SCRIPT_DIR/deliberate-plan.sh"
+  if [ -f "$DELIBERATE_SCRIPT" ] && [ -x "$DELIBERATE_SCRIPT" ]; then
+    echo "🔍 [Compuerta Pre-Merge] Evaluando diff de $TASK_ID con deliberate-plan.sh --diff..."
+    MERGE_BASE="$(git -C "$ROOT" merge-base HEAD multi-agent 2>/dev/null || echo "")"
+    HEAD_COMMIT="$(git -C "$ROOT" rev-parse HEAD 2>/dev/null || echo "")"
+    if [ -n "$MERGE_BASE" ] && [ "$MERGE_BASE" != "$HEAD_COMMIT" ]; then
+      BASE_REF="$MERGE_BASE"
+    else
+      BASE_REF="HEAD"
+    fi
+
+    # Asegurar que nuevos ficheros aún no stageados sean visibles para git diff
+    git -C "$ROOT" add -N . 2>/dev/null || true
+
+    DIFF_ERR="$(mktemp)"
+    if ! DIFF_VERDICT_JSON="$(bash "$DELIBERATE_SCRIPT" --task-id "$TASK_ID" --diff "$BASE_REF" --json 2>"$DIFF_ERR")"; then
+      RED='\033[0;31m'; NC='\033[0m'
+      echo -e "${RED}❌ ERROR (Compuerta Pre-Merge): Falló la ejecución de deliberate-plan.sh (fail-closed).${NC}" >&2
+      [ -s "$DIFF_ERR" ] && cat "$DIFF_ERR" >&2
+      rm -f "$DIFF_ERR"
+      exit 1
+    fi
+    rm -f "$DIFF_ERR"
+
+    DIFF_VERDICT="$(python3 -c 'import json, sys
+try:
+    d = json.loads(sys.argv[1])
+    print(d.get("verdict", "ERROR"))
+except Exception:
+    print("ERROR")' "$DIFF_VERDICT_JSON" 2>/dev/null || echo "ERROR")"
+
+    if [ "$DIFF_VERDICT" = "CONSENSO" ]; then
+      echo "✅ Compuerta Pre-Merge superada: Veredicto diff $DIFF_VERDICT"
+    elif [ "$DIFF_VERDICT" = "SIN_REVISOR" ]; then
+      echo "⚠️  Compuerta Pre-Merge: Revisor offline (SIN_REVISOR), avanzando con verificación de centinelas."
+    else
+      RED='\033[0;31m'
+      YELLOW='\033[0;33m'
+      NC='\033[0m'
+      OBJECTIONS="$(python3 -c 'import json, sys
+try:
+    d = json.loads(sys.argv[1])
+    print("\n".join("  • " + str(o) for o in d.get("objections", [])))
+except Exception:
+    pass' "$DIFF_VERDICT_JSON" 2>/dev/null || true)"
+      CORRECTIONS="$(python3 -c 'import json, sys
+try:
+    d = json.loads(sys.argv[1])
+    print("\n".join("  • " + str(c) for c in d.get("corrections", [])))
+except Exception:
+    pass' "$DIFF_VERDICT_JSON" 2>/dev/null || true)"
+
+      echo -e "${RED}❌ CIERRE BLOQUEADO por compuerta de evaluación de diff (${DIFF_VERDICT}):${NC}"
+      [ -n "$OBJECTIONS" ] && echo -e "${RED}Objeciones del evaluador:${NC}\n$OBJECTIONS"
+      [ -n "$CORRECTIONS" ] && echo -e "${YELLOW}Correcciones requeridas:${NC}\n$CORRECTIONS"
+      echo -e "${YELLOW}Guía: Corrige las desviaciones o ejecuta con --skip-diff-review si es una tarea documental excepcional.${NC}"
+      exit 1
+    fi
+  fi
+fi
+
+# 1d. Eliminar lock ANTES del stage (evita que quede incluido en el commit)
 if [ -f "$LOCK" ]; then
   rm "$LOCK"
   echo "🔓 Lock eliminado antes del stage"
@@ -177,31 +245,43 @@ echo "📦 Task file archivado en _archived/"
 
 # 4b. Actualizar el ENLACE de la fila del sprint para que apunte a _archived/.
 # Sin esto la tabla queda con un enlace roto y obliga a un commit de reparacion manual.
-# Reescritura portable: awk POSIX (nunca sed -i, que difiere entre BSD y GNU) + swap
-# atomico con mv. Idempotente: si ya apunta al destino nuevo, no se toca nada.
+# Reescritura robusta: maneja enlaces relativos (.agents/tasks/...) y absolutos/file:/// (file:///.agents/tasks/...).
+# Idempotente: si ya apunta al destino nuevo, no se toca nada.
 TASK_BASENAME="$(basename "$TASK_FILE")"
-OLD_LINK=".agents/tasks/$TASK_BASENAME"
-NEW_LINK=".agents/tasks/_archived/$TASK_BASENAME"
 LINK_UPDATED=false
 if [ -n "$SPRINT_ACTIVE" ] && [ -f "$SPRINT_ACTIVE" ]; then
-    if grep -q "($OLD_LINK)" "$SPRINT_ACTIVE" 2>/dev/null; then
-        awk -v old="($OLD_LINK)" -v new="($NEW_LINK)" '
-            { idx = index($0, old)
-              if (idx > 0) $0 = substr($0, 1, idx - 1) new substr($0, idx + length(old))
-              print $0 }' "$SPRINT_ACTIVE" > "$SPRINT_ACTIVE.tmp.$$" \
-          && mv "$SPRINT_ACTIVE.tmp.$$" "$SPRINT_ACTIVE" 2>/dev/null || rm -f "$SPRINT_ACTIVE.tmp.$$"
-        if grep -q "($NEW_LINK)" "$SPRINT_ACTIVE" 2>/dev/null; then
-            git -C "$ROOT" add "$SPRINT_ACTIVE"
-            LINK_UPDATED=true
-            echo "🔗 Enlace de $TASK_ID actualizado a _archived/ en $(basename "$SPRINT_ACTIVE")"
-        else
-            RED='\033[0;31m'; NC='\033[0m'
-            echo -e "${RED}❌ ERROR: no se pudo actualizar el enlace en $(basename "$SPRINT_ACTIVE").${NC}"
-            echo -e "${RED}   Arregla la fila a mano antes de commitear; no se archivar con el enlace roto.${NC}"
-            exit 1
-        fi
-    elif grep -q "($NEW_LINK)" "$SPRINT_ACTIVE" 2>/dev/null; then
-        LINK_UPDATED=true     # ya correcto: idempotente, no se toca
+    UPDATE_RESULT=$(python3 -c '
+import sys, re
+
+path = sys.argv[1]
+task_base = sys.argv[2]
+new_link = f"(.agents/tasks/_archived/{task_base})"
+
+try:
+    with open(path, "r", encoding="utf-8") as f:
+        content = f.read()
+
+    pattern = rf"\((?:file:///[^\)]*?)?\.agents/tasks/{re.escape(task_base)}\)"
+    new_content, count = re.subn(pattern, new_link, content)
+
+    if count > 0:
+        with open(path, "w", encoding="utf-8") as f:
+            f.write(new_content)
+        print("UPDATED")
+    elif f"(.agents/tasks/_archived/{task_base})" in content:
+        print("ALREADY_ARCHIVED")
+    else:
+        print("NOT_FOUND")
+except Exception as e:
+    print(f"ERROR: {e}")
+' "$SPRINT_ACTIVE" "$TASK_BASENAME" 2>/dev/null || echo "ERROR")
+
+    if [ "$UPDATE_RESULT" = "UPDATED" ]; then
+        git -C "$ROOT" add "$SPRINT_ACTIVE"
+        LINK_UPDATED=true
+        echo "🔗 Enlace de $TASK_ID actualizado a _archived/ en $(basename "$SPRINT_ACTIVE")"
+    elif [ "$UPDATE_RESULT" = "ALREADY_ARCHIVED" ]; then
+        LINK_UPDATED=true
     fi
 fi
 # Limitación conocida y asumida: la búsqueda solo encuentra celdas de tabla
@@ -213,7 +293,7 @@ fi
 DIGEST_SCRIPT="$SCRIPT_DIR/design-digest.sh"
 if [ -f "$DIGEST_SCRIPT" ]; then
     echo "📋 Generando digest de diseño para $TASK_ID..."
-    if ! bash "$DIGEST_SCRIPT" --task-id "$TASK_ID"; then
+    if ! bash "$DIGEST_SCRIPT" --task-id "$TASK_ID" --staged --commit-msg "$MESSAGE"; then
         RED='\033[0;31m'; NC='\033[0m'
         echo -e "${RED}❌ ERROR: Falló la generación del digest de diseño para $TASK_ID.${NC}" >&2
         echo -e "${RED}   Semántica fail-closed: sin digest de diseño no hay cierre de tarea. Abortando sin commit.${NC}" >&2

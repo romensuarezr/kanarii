@@ -1,4 +1,4 @@
-2026-11-25
-version: 1.40.0
-tag: v1.40.0
-commit: c21719d5eea1614daa340c3d7c43a2b10218b5f0
+2026-11-30
+version: 1.44.0
+tag: v1.44.0
+commit: 1d222c66b74761cd1b70a5cd4484c65734a47bab

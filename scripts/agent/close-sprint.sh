@@ -63,6 +63,8 @@ if [ "$1" = "--auto" ]; then
     [ -f "$f" ] || continue
     [[ "$f" == *"-report.md" ]] && continue
     [[ "$f" == *"-research.md" ]] && continue
+    [[ "$f" == *"-demo.md" ]] && continue
+    [[ "$f" == *"-trial.md" ]] && continue
     SPRINT_NAME_BASE=$(basename "$f" .md)
     if grep -q "✅ Completado" "$f"; then
       echo "🚀 Detectado sprint completado: $SPRINT_NAME_BASE. Archivando..."
@@ -264,6 +266,18 @@ if [ -f "$LAST_SYNC" ]; then
   echo "📑 .agents/context/last-sync.md sincronizado y añadido al stage."
 fi
 
+# --- Regenerar y sincronizar skills-manifest.yaml automáticamente (T-249) ---
+MANIFEST_GEN="$SCRIPT_DIR/generate-skills-manifest.sh"
+MANIFEST_FILE="$ROOT/.agents/config/skills-manifest.yaml"
+if [ -x "$MANIFEST_GEN" ] && [ -f "$MANIFEST_FILE" ]; then
+  bash "$MANIFEST_GEN" --apply >/dev/null 2>&1 || true
+  if ! git -C "$ROOT" diff --quiet "$MANIFEST_FILE" 2>/dev/null || \
+     ! git -C "$ROOT" diff --cached --quiet "$MANIFEST_FILE" 2>/dev/null; then
+    add_own "$MANIFEST_FILE"
+    echo "🧩 skills-manifest.yaml regenerado y añadido al stage."
+  fi
+fi
+
 # --- Verificación determinista de higiene en staging (T-163) ---
 LOCATOR_HYGIENE="$SCRIPT_DIR/lib/locator-hygiene.sh"
 if [ -f "$LOCATOR_HYGIENE" ]; then
@@ -312,4 +326,11 @@ ORCHESTRATION_REPORT="$SCRIPT_DIR/orchestration-report.sh"
 if [ -f "$ORCHESTRATION_REPORT" ]; then
   echo ""
   bash "$ORCHESTRATION_REPORT" --sprint "$SPRINT_BASE" 2>/dev/null || true
+fi
+
+# --- Asesor determinista de memoria arquitectónica (ADR Advisor) (T-254) ---
+ADR_ADVISOR="$SCRIPT_DIR/adr-advisor.sh"
+if [ -f "$ADR_ADVISOR" ]; then
+  echo ""
+  bash "$ADR_ADVISOR" --sprint "$SPRINT_BASE" --check 2>/dev/null || true
 fi

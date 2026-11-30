@@ -171,7 +171,17 @@ except Exception:
           ver="$r_ver"
         fi
       fi
-      [ -z "$ver" ] && ver="0.23.3"
+      if [ -z "$ver" ] && [ -f "$ROOT_DIR/.agents/config/fleet.example.yaml" ]; then
+        ver="$(python3 -c "
+import yaml
+try:
+    d = yaml.safe_load(open('$ROOT_DIR/.agents/config/fleet.example.yaml'))
+    print(d.get('local_environment', {}).get('installed_clis', {}).get('hermes', {}).get('version', ''))
+except Exception:
+    pass
+" 2>/dev/null || true)"
+      fi
+      [ -z "$ver" ] && ver="0.23.5"
       ;;
     orca)
       if command -v orca-ide >/dev/null 2>&1; then
@@ -190,7 +200,17 @@ except Exception:
       if command -v infisical >/dev/null 2>&1; then
         ver="$(extract_semver "$(infisical --version 2>/dev/null || true)")"
       fi
-      [ -z "$ver" ] && ver="0.45.14"
+      if [ -z "$ver" ] && [ -f "$ROOT_DIR/.agents/config/fleet.example.yaml" ]; then
+        ver="$(python3 -c "
+import yaml
+try:
+    d = yaml.safe_load(open('$ROOT_DIR/.agents/config/fleet.example.yaml'))
+    print(d.get('local_environment', {}).get('installed_clis', {}).get('infisical', {}).get('version', ''))
+except Exception:
+    pass
+" 2>/dev/null || true)"
+      fi
+      [ -z "$ver" ] && ver="0.45.15"
       ;;
     glances)
       if command -v glances >/dev/null 2>&1; then
@@ -386,7 +406,14 @@ except Exception:
         esac
       done
 
-      # 2. Comprobar si ya existe una propuesta para esta versión exacta (de hoy o de fecha anterior)
+      # 2. Comprobar si ya existe una propuesta para esta versión exacta (en _archived/ o en inbox)
+      ARCHIVED_PROPOSALS=()
+      if [ -d "$ROOT_DIR/docs/idea-inbox/_archived" ]; then
+        for arch_doc in "$ROOT_DIR/docs/idea-inbox/_archived"/*"-${t_id}-v${CLEAN_LATEST}.md"; do
+          [ -f "$arch_doc" ] && ARCHIVED_PROPOSALS+=("$arch_doc")
+        done
+      fi
+
       EXISTING_PROPOSALS=()
       for exist_doc in "$ROOT_DIR/docs/idea-inbox"/*"-${t_id}-v${CLEAN_LATEST}.md"; do
         [ -f "$exist_doc" ] && EXISTING_PROPOSALS+=("$exist_doc")
@@ -399,8 +426,10 @@ except Exception:
         done
       fi
 
-      # 3. Solo crear el archivo si no existía previamente ninguna propuesta para esta versión
-      if [ "${#EXISTING_PROPOSALS[@]}" -eq 0 ]; then
+      # 3. Solo crear el archivo si no existía previamente ninguna propuesta en inbox ni archivada
+      if [ "${#ARCHIVED_PROPOSALS[@]}" -gt 0 ]; then
+        echo "ℹ️  Propuesta para ${t_id} v${CLEAN_LATEST} ya archivada en _archived/, omitiendo creación duplicada." >&2
+      elif [ "${#EXISTING_PROPOSALS[@]}" -eq 0 ]; then
         cat <<EOF > "$INBOX_FILE"
 # Idea: Actualización de ${t_name} a v${CLEAN_LATEST}
 
