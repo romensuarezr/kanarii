@@ -74,13 +74,13 @@ export function BottomNav() {
     return (appUser?.communityIds || []).includes(c.id) || (comunidad?.id === c.id);
   });
 
-  // --- NAVEGACIÓN CAPA 1: RED CANARIAS (etiquetas cortas de 1 palabra + acceso directo + Nuevo) ---
+  // --- NAVEGACIÓN CAPA 1: RED CANARIAS (Residencias, Nodos, Conectar [centro], Eventos + Más) ---
   const networkMainItems: BottomNavItem[] = [
     {
-      label: 'Explorar',
-      labelKey: 'nav.exploreShort',
-      href: '/dashboard',
-      icon: Sparkles,
+      label: 'Residencias',
+      labelKey: 'nav.residenciesShort',
+      href: '/residencias',
+      icon: Tent,
     },
     {
       label: 'Nodos',
@@ -89,11 +89,10 @@ export function BottomNav() {
       icon: Compass,
     },
     {
-      label: 'Nuevo',
-      labelKey: 'nav.createNewShort',
-      href: '#create-new',
-      icon: Plus,
-      action: 'createNew',
+      label: 'Conectar',
+      labelKey: 'nav.connectShort',
+      href: '/dashboard',
+      icon: Sparkles,
     },
     {
       label: 'Eventos',
@@ -104,25 +103,6 @@ export function BottomNav() {
   ];
 
   const networkMoreItems: BottomNavItem[] = [
-    {
-      label: 'Notificaciones',
-      labelKey: 'nav.notifications',
-      href: '#notifications',
-      icon: Bell,
-      badge: centerUnreadCount > 0 ? centerUnreadCount : undefined,
-    },
-    {
-      label: 'Mensajes',
-      labelKey: 'nav.messages',
-      href: '/mensajes',
-      icon: MessageSquare,
-    },
-    {
-      label: 'Residencias & Estancias',
-      labelKey: 'nav.residencies',
-      href: '/residencias',
-      icon: Tent,
-    },
     {
       label: 'Mi Pasaporte',
       labelKey: 'nav.myPassport',
@@ -292,16 +272,21 @@ export function BottomNav() {
             ? (location.pathname === '/' || location.pathname === '/dashboard')
             : location.pathname.startsWith(item.href);
           const navLabel = item.labelKey ? t(item.labelKey as any, { defaultValue: item.label }) : item.label;
+          const isConnectBtn = item.href === '/dashboard';
 
           return (
             <button
               key={idx}
               onClick={() => handleNav(item.href, item.label)}
               className={`flex flex-col items-center justify-center flex-1 h-full min-h-[56px] space-y-1 relative transition-colors cursor-pointer ${
-                isReallyActive ? 'text-forest-deep font-bold' : 'text-stone-400'
+                isReallyActive 
+                  ? 'text-forest-deep font-bold' 
+                  : isConnectBtn 
+                    ? 'text-stone-700 font-medium' 
+                    : 'text-stone-400'
               }`}
             >
-              <div className="relative">
+              <div className={`relative ${isConnectBtn ? 'p-1 rounded-xl ' + (isReallyActive ? 'bg-forest-deep/10 text-forest-deep' : 'bg-sand-light/80 text-forest-moss') : ''}`}>
                 <item.icon className="w-5 h-5" />
                 {item.badge && item.badge > 0 && !isReallyActive && (
                   <span className="absolute -top-1 -right-1 w-2.5 h-2.5 bg-terracotta rounded-full" />
@@ -408,6 +393,19 @@ export function BottomNav() {
             <div className="mb-4">
               <SyncIndicator />
             </div>
+
+            {/* Botón protagonista: + Crear nuevo (igual que en sidebar desktop) */}
+            <button
+              type="button"
+              onClick={() => {
+                setIsMoreMenuOpen(false);
+                setIsCreateNewOpen(true);
+              }}
+              className="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-forest-deep text-white hover:bg-forest-mid font-bold text-sm transition-all shadow-2xs cursor-pointer mb-3 border border-forest-deep/20"
+            >
+              <Plus className="w-4 h-4 text-emerald-300" />
+              <span>{t('nav.createNew', { defaultValue: 'Crear nuevo' })}</span>
+            </button>
 
             {/* Lista de enlaces complementarios del menú Más */}
             <div className="flex flex-col space-y-1.5">

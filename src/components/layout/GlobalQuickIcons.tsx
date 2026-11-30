@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
-import { Bell, MessageSquare } from 'lucide-react';
+import { Bell, MessageSquare, User } from 'lucide-react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useNotificationCenter } from '../../hooks/useNotificationCenter';
 import { useMessages } from '../../contexts/MessagesContext';
@@ -19,7 +20,9 @@ export function GlobalQuickIcons({
   showAvatar = true,
   onOpenMessages,
 }: GlobalQuickIconsProps) {
-  const { t } = useTranslation('notifications');
+  const { t } = useTranslation(['notifications', 'common']);
+  const navigate = useNavigate();
+  const location = useLocation();
   const { unreadCount } = useNotificationCenter();
   const { unreadMessagesCount, openDrawer } = useMessages();
 
@@ -35,7 +38,7 @@ export function GlobalQuickIcons({
 
   return (
     <>
-      <div className={`flex items-center gap-1.5 sm:gap-2 ${className}`}>
+      <div className={`flex items-center ${variant === 'sidebar' ? 'justify-around w-full' : 'gap-1.5 sm:gap-2'} ${className}`}>
         {/* 1. Icono de Mensajes 1-a-1 */}
         <button
           type="button"
@@ -68,11 +71,27 @@ export function GlobalQuickIcons({
           )}
         </button>
 
-        {/* 3. Menú de Avatar / Perfil (si aplica) */}
-        {showAvatar && (
-          <div className="shrink-0">
-            <UserAvatarMenu placement={variant === 'sidebar' ? 'sidebar-bottom' : 'top-right'} />
-          </div>
+        {/* 3. En Sidebar: Icono del muñequito (Mi Pasaporte / Ficha). En Header: Menú de Avatar */}
+        {variant === 'sidebar' ? (
+          <button
+            type="button"
+            onClick={() => navigate('/ficha')}
+            title={t('common:nav.myPassport', { defaultValue: 'Mi Pasaporte' })}
+            aria-label={t('common:nav.myPassport', { defaultValue: 'Mi Pasaporte' })}
+            className={`relative w-9 h-9 sm:w-10 sm:h-10 rounded-2xl border transition-all shadow-2xs hover:shadow-xs cursor-pointer flex items-center justify-center focus:outline-none focus:ring-2 focus:ring-forest-deep/30 ${
+              location.pathname === '/ficha'
+                ? 'bg-forest-deep text-white border-forest-deep'
+                : 'bg-bg-surface hover:bg-sand-light border-border/80 text-stone-600 hover:text-text-strong'
+            }`}
+          >
+            <User className="w-4 h-4 sm:w-4.5 sm:h-4.5" />
+          </button>
+        ) : (
+          showAvatar && (
+            <div className="shrink-0">
+              <UserAvatarMenu placement="top-right" />
+            </div>
+          )
         )}
       </div>
 

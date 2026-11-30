@@ -16,7 +16,6 @@ import {
   Briefcase, 
   Handshake, 
   Settings,
-  Layers,
   Plus
 } from 'lucide-react';
 import { CreateNewModal } from './CreateNewModal';
@@ -130,12 +129,6 @@ export function Sidebar() {
   // Ítems de la Capa 1 (Red Global)
   const networkNavItems = [
     {
-      labelKey: 'nav.synergies',
-      label: 'Sinergias & Encuentro',
-      href: '/dashboard',
-      icon: Sparkles,
-    },
-    {
       labelKey: 'nav.nodes',
       label: 'Directorio de Nodos',
       href: '/comunidades',
@@ -152,12 +145,6 @@ export function Sidebar() {
       label: 'Residencias & Coliving',
       href: '/residencias',
       icon: Tent,
-    },
-    {
-      labelKey: 'nav.myPassport',
-      label: 'Mi Pasaporte',
-      href: '/ficha',
-      icon: User,
     },
   ];
 
@@ -238,21 +225,22 @@ export function Sidebar() {
     <aside className="hidden md:flex flex-col w-[250px] h-screen sticky top-0 bg-bg-surface border-r border-border overflow-y-auto">
       {/* Header / Logo */}
       <div className="p-6 pb-4">
-        <div className="flex items-center justify-between gap-1 mb-5">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <img src="/kanarii-logo.svg" alt="Kanarii" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
-            <div className="min-w-0">
-              <h1 className="font-serif text-xl text-forest-deep tracking-tight leading-none truncate">Kanarii</h1>
-              <p className="text-[9px] text-stone-400 font-bold tracking-wider uppercase mt-0.5 truncate">
-                {isNodeSpace ? t('nav.nodeSpace', { defaultValue: 'Espacio de Nodo' }) : t('nav.globalNetwork', { defaultValue: 'Red Canarias' })}
-              </p>
-            </div>
+        <div 
+          className="flex items-center gap-2.5 mb-5 cursor-pointer select-none group"
+          onClick={() => navigate('/dashboard')}
+          title={t('nav.globalNetwork', { defaultValue: 'Red Canarias' })}
+        >
+          <img src="/kanarii-logo.svg" alt="Kanarii" style={{ width: '32px', height: '32px', objectFit: 'contain' }} />
+          <div className="min-w-0 flex-1">
+            <h1 className="font-serif text-xl text-forest-deep tracking-tight leading-none truncate group-hover:text-forest-mid transition-colors">Kanarii</h1>
+            <p className="text-[9px] text-stone-400 font-bold tracking-wider uppercase mt-0.5 truncate">
+              {isNodeSpace ? t('nav.nodeSpace', { defaultValue: 'Espacio de Nodo' }) : t('nav.globalNetwork', { defaultValue: 'Red Canarias' })}
+            </p>
           </div>
-          <GlobalQuickIcons variant="sidebar" showAvatar={false} />
         </div>
 
         {/* MODO CAPA 2: Botón persistente "← Volver a la Red" y Tarjeta del Nodo Activo */}
-        {isNodeSpace ? (
+        {isNodeSpace && (
           <div className="space-y-2 mb-2">
             <button
               onClick={() => {
@@ -290,23 +278,32 @@ export function Sidebar() {
               )}
             </div>
           </div>
-        ) : (
-          /* MODO CAPA 1: Indicador de Red Global */
-          <div className="bg-sand-light/40 border border-border rounded-2xl p-3 mb-2">
-            <p className="text-[10px] font-bold text-forest-deep flex items-center gap-1.5">
-              <Layers size={13} className="text-forest-moss" />
-              <span>{t('nav.globalNetwork', { defaultValue: 'Red Viva Canarias' })}</span>
-            </p>
-            <p className="text-[11px] text-stone-500 mt-0.5">
-              {t('events.headerSubtitle', { defaultValue: 'Nodos, personas y sinergias deterministas.' })}
-            </p>
-          </div>
         )}
 
         {/* Indicador de Sincronización / Conexión */}
-        <div className="mt-2 mb-1">
+        <div className="mt-1 mb-2.5">
           <SyncIndicator />
         </div>
+
+        {/* Hub de Accesos Rápidos (Mensajes, Notificaciones, Mi Pasaporte) */}
+        <div className="bg-sand-light/50 border border-border/80 rounded-2xl p-1.5 mb-2.5 shadow-2xs">
+          <GlobalQuickIcons variant="sidebar" showAvatar={false} />
+        </div>
+
+        {/* Botón Conectar (Sinergias & Encuentro en Red) - Navega a /dashboard */}
+        <button
+          type="button"
+          onClick={() => navigate('/dashboard')}
+          className={`w-full flex items-center justify-center gap-2 px-3.5 py-2.5 rounded-2xl font-bold text-xs sm:text-sm transition-all shadow-2xs cursor-pointer mb-1 border ${
+            (location.pathname === '/dashboard' || location.pathname === '/')
+              ? 'bg-forest-deep text-white border-forest-deep shadow-xs'
+              : 'bg-sand-light text-forest-deep hover:bg-sand-light/80 border-border/80'
+          }`}
+          title={t('nav.connectShort', { defaultValue: 'Conectar' })}
+        >
+          <Sparkles className={`w-4 h-4 ${(location.pathname === '/dashboard' || location.pathname === '/') ? 'text-emerald-300' : 'text-forest-moss'}`} />
+          <span>{t('nav.connectShort', { defaultValue: 'Conectar' })}</span>
+        </button>
       </div>
 
       {/* Navegación por Capas */}

@@ -11,7 +11,9 @@ import { SynergyCard } from '../components/sinergias/SynergyCard';
 import { ExploreEntityCard } from '../components/dashboard/ExploreEntityCard';
 import { PasaporteModal } from '../components/perfil/PasaporteModal';
 import { AuthGateModal } from '../components/AuthGateModal';
-import { Sparkles, MapPin, Compass, ArrowRight, Users, Loader2, LogIn, Search, X, SlidersHorizontal, LayoutGrid } from 'lucide-react';
+import { CreateNewModal } from '../components/CreateNewModal';
+import { useTopBarActions } from '../hooks/useTopBarActions';
+import { Sparkles, MapPin, Compass, ArrowRight, Users, Loader2, LogIn, Search, X, SlidersHorizontal, LayoutGrid, Plus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { Ficha } from '../lib/services/_types';
@@ -201,7 +203,25 @@ export function DashboardView() {
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
   const [isPassportOpen, setIsPassportOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
   const [showImproveGuide, setShowImproveGuide] = useState(false);
+
+  // Botón de acción para el TopBar móvil (+ Nuevo)
+  const topBarActionBtn = useMemo(() => (
+    appUser ? (
+      <button
+        onClick={() => setIsCreateNewOpen(true)}
+        className="bg-forest-deep hover:bg-forest-deep/90 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+        title={t('createNew.title', { defaultValue: 'Crear nuevo' })}
+      >
+        <Plus className="w-4 h-4 text-emerald-300" />
+        <span className="hidden sm:inline">{t('createNew.title', { defaultValue: 'Crear nuevo' })}</span>
+        <span className="sm:hidden">{t('common:actions.new', { defaultValue: 'Nuevo' })}</span>
+      </button>
+    ) : null
+  ), [appUser, t]);
+
+  useTopBarActions(topBarActionBtn, [topBarActionBtn]);
 
   const hasBirthDate = !!(userFicha?.datosPersona?.fechaNacimiento || userFicha?.datosOnboarding?.fechaNacimiento);
 
@@ -806,6 +826,12 @@ export function DashboardView() {
         isOpen={isAuthModalOpen}
         mode="login"
         onClose={() => setIsAuthModalOpen(false)}
+      />
+
+      {/* Modal de Creación / Sembrado unificado */}
+      <CreateNewModal
+        isOpen={isCreateNewOpen}
+        onClose={() => setIsCreateNewOpen(false)}
       />
     </div>
   );

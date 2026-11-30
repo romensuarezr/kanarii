@@ -55,15 +55,15 @@ export function UserAvatarMenu({ placement = 'top-right' }: UserAvatarMenuProps)
   const email = appUser?.email || user?.email || '';
   const roleLabel = isAdmin ? t('userMenu.roles.superAdmin') : isCommunityAdmin ? t('userMenu.roles.communityAdmin') : t('userMenu.roles.member');
 
-  const isSidebar = placement === 'sidebar-bottom';
+  const isSidebarBottom = placement === 'sidebar-bottom';
 
   return (
-    <div className={`relative ${isSidebar ? 'w-full' : 'inline-block text-left'}`} ref={menuRef}>
+    <div className={`relative ${isSidebarBottom ? 'w-full' : 'inline-block text-left'}`} ref={menuRef}>
       {/* Avatar Trigger Button */}
-      {isSidebar ? (
+      {isSidebarBottom ? (
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-[#EAE2D6]/50 transition-colors focus:outline-none focus:ring-2 focus:ring-[#CB997E]/50 text-left group"
+          className="w-full flex items-center justify-between p-2 rounded-xl hover:bg-sand-light/50 transition-colors focus:outline-none focus:ring-2 focus:ring-forest-deep/30 text-left group"
           aria-expanded={isOpen}
           aria-haspopup="true"
           title={t('userMenu.title')}
@@ -73,16 +73,16 @@ export function UserAvatarMenu({ placement = 'top-right' }: UserAvatarMenuProps)
               <img
                 src={avatarUrl}
                 alt={displayName}
-                className="w-9 h-9 rounded-full border border-[#D2B48C]/40 shadow-xs object-cover shrink-0"
+                className="w-9 h-9 rounded-full border border-border shadow-xs object-cover shrink-0"
                 referrerPolicy="no-referrer"
               />
             ) : (
-              <div className="w-9 h-9 rounded-full bg-[#EAE2D6] border border-[#D2B48C]/40 shadow-xs flex items-center justify-center text-[#6B705C] shrink-0">
+              <div className="w-9 h-9 rounded-full bg-sand-light border border-border shadow-xs flex items-center justify-center text-stone-600 shrink-0">
                 <User className="w-4 h-4" />
               </div>
             )}
             <div className="min-w-0 flex-1">
-              <p className="text-xs font-bold text-[#4A4E4D] truncate group-hover:text-stone-800 transition-colors">
+              <p className="text-xs font-bold text-stone-700 truncate group-hover:text-stone-900 transition-colors">
                 {displayName}
               </p>
               <p className="text-[10px] text-stone-400 truncate">
@@ -95,7 +95,7 @@ export function UserAvatarMenu({ placement = 'top-right' }: UserAvatarMenuProps)
       ) : (
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="flex items-center gap-2 p-1.5 rounded-full hover:bg-[#EAE2D6]/40 transition-colors focus:outline-none focus:ring-2 focus:ring-[#CB997E]/50"
+          className="flex items-center gap-2 p-1.5 rounded-full hover:bg-sand-light/50 transition-colors focus:outline-none focus:ring-2 focus:ring-forest-deep/30"
           aria-expanded={isOpen}
           aria-haspopup="true"
           title={t('userMenu.title')}
@@ -108,7 +108,7 @@ export function UserAvatarMenu({ placement = 'top-right' }: UserAvatarMenuProps)
               referrerPolicy="no-referrer"
             />
           ) : (
-            <div className="w-9 h-9 rounded-full bg-[#EAE2D6] border-2 border-white shadow-sm flex items-center justify-center text-[#6B705C]">
+            <div className="w-9 h-9 rounded-full bg-sand-light border-2 border-white shadow-sm flex items-center justify-center text-stone-600">
               <User className="w-4 h-4" />
             </div>
           )}
@@ -118,9 +118,9 @@ export function UserAvatarMenu({ placement = 'top-right' }: UserAvatarMenuProps)
 
       {/* Popover Dropdown Menu */}
       {isOpen && (
-        <div className={`absolute ${isSidebar ? 'left-0 bottom-full mb-2 w-60' : 'right-0 mt-2 w-64'} rounded-2xl bg-[#FDFBF7] border border-[#EAE2D6] shadow-xl z-50 overflow-hidden animate-in fade-in ${isSidebar ? 'slide-in-from-bottom-2' : 'slide-in-from-top-2'} duration-150`}>
+        <div className={`absolute ${isSidebarBottom ? 'left-0 bottom-full mb-2 w-60' : 'right-0 mt-2 w-64'} rounded-2xl bg-bg-surface border border-border shadow-xl z-50 overflow-hidden animate-in fade-in ${isSidebarBottom ? 'slide-in-from-bottom-2' : 'slide-in-from-top-2'} duration-150`}>
           {/* Cabecera del Perfil */}
-          <div className="p-4 bg-[#F9F7F1] border-b border-[#EAE2D6]">
+          <div className="p-4 bg-sand-light/40 border-b border-border">
             <div className="flex items-center gap-3">
               {avatarUrl ? (
                 <img
