@@ -15,6 +15,7 @@
     "spots": "spots",
     "noEvents": "No upcoming events in this category",
     "createEvent": "Propose event",
+    "newEvent": "New Event",
     "networkEvent": "Network Gathering",
     "calendarTitle": "Community Calendar",
     "addEvent": "Add event",
@@ -72,6 +73,7 @@
     "applySuccess": "Stay application sent successfully!",
     "applyNote": "Your community passport will be shared with the node caretakers to evaluate synergy.",
     "requestSent": "Request Sent",
+    "newResidency": "New Residency",
     "loginToApply": "Log in to Apply for Stay"
   }
 }

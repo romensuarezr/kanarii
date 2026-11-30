@@ -1,10 +1,12 @@
 import React, { useState, useMemo } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate } from 'react-router-dom';
-import { Home, MapPin, Users, Sparkles, Clock, ArrowRight, CheckCircle2, BedDouble, Gift, HeartHandshake } from 'lucide-react';
+import { Home, MapPin, Users, Sparkles, Clock, ArrowRight, CheckCircle2, BedDouble, Gift, HeartHandshake, Plus } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 import { useToast } from '../hooks/useToast';
 import { AuthGateModal } from '../components/AuthGateModal';
+import { CreateNewModal } from '../components/CreateNewModal';
+import { useTopBarActions } from '../hooks/useTopBarActions';
 import { useResidencias } from '../hooks/useResidencias';
 import { solicitarEstanciaEnResidencia, ConvocatoriaResidencia } from '../lib/services/residencias';
 
@@ -76,7 +78,25 @@ export function ResidenciasView() {
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'volunteer' | 'coliving' | 'stewardship'>('all');
   const [showAuthGate, setShowAuthGate] = useState(false);
+  const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
   const [appliedIds, setAppliedIds] = useState<Record<string, boolean>>({});
+
+  // Botón de acción para el TopBar móvil (+ Nuevo)
+  const topBarActionBtn = useMemo(() => (
+    appUser ? (
+      <button
+        onClick={() => setIsCreateNewOpen(true)}
+        className="bg-forest-deep hover:bg-forest-deep/90 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+        title={t('residencies.newResidency', { defaultValue: 'Nueva Residencia' })}
+      >
+        <Plus className="w-4 h-4 text-emerald-300" />
+        <span className="hidden sm:inline">{t('residencies.newResidency', { defaultValue: 'Nueva Residencia' })}</span>
+        <span className="sm:hidden">{t('common:actions.new', { defaultValue: 'Nuevo' })}</span>
+      </button>
+    ) : null
+  ), [appUser, t]);
+
+  useTopBarActions(topBarActionBtn, [topBarActionBtn]);
 
   const { items: liveResidencias } = useResidencias();
 
@@ -285,6 +305,12 @@ export function ResidenciasView() {
         onClose={() => setShowAuthGate(false)}
         title={t('residencies.loginToApply', { defaultValue: 'Inicia Sesión para Solicitar Estancia' })}
         subtitle="Para conectar con las residencias y estancias de los nodos, tu pasaporte universal y datos de reciprocidad serán compartidos con los guardianes."
+      />
+
+      {/* Modal de Creación / Sembrado unificado */}
+      <CreateNewModal
+        isOpen={isCreateNewOpen}
+        onClose={() => setIsCreateNewOpen(false)}
       />
     </div>
   );

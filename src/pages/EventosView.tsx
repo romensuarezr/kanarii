@@ -6,6 +6,8 @@ import { useAuth } from '../contexts/AuthContext';
 import { useComunidad } from '../contexts/ComunidadContext';
 import { useToast } from '../hooks/useToast';
 import { AuthGateModal } from '../components/AuthGateModal';
+import { CreateNewModal } from '../components/CreateNewModal';
+import { useTopBarActions } from '../hooks/useTopBarActions';
 import { useEventos } from '../hooks/useEventos';
 import { inscribirseEnEvento } from '../lib/services/eventos';
 
@@ -97,7 +99,25 @@ export function EventosView() {
 
   const [activeFilter, setActiveFilter] = useState<'all' | 'workshop' | 'minga' | 'gathering' | 'online'>('all');
   const [showAuthGate, setShowAuthGate] = useState(false);
+  const [isCreateNewOpen, setIsCreateNewOpen] = useState(false);
   const [inscribedIds, setInscribedIds] = useState<Record<string, boolean>>({});
+
+  // Botón de acción para el TopBar móvil (+ Nuevo)
+  const topBarActionBtn = useMemo(() => (
+    appUser ? (
+      <button
+        onClick={() => setIsCreateNewOpen(true)}
+        className="bg-forest-deep hover:bg-forest-deep/90 text-white px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium flex items-center gap-1.5 transition-colors shadow-2xs cursor-pointer"
+        title={t('events:newEvent', { defaultValue: 'Nuevo Evento' })}
+      >
+        <Plus className="w-4 h-4 text-emerald-300" />
+        <span className="hidden sm:inline">{t('events:newEvent', { defaultValue: 'Nuevo Evento' })}</span>
+        <span className="sm:hidden">{t('common:actions.new', { defaultValue: 'Nuevo' })}</span>
+      </button>
+    ) : null
+  ), [appUser, t]);
+
+  useTopBarActions(topBarActionBtn, [topBarActionBtn]);
 
   const { items: liveEventos } = useEventos();
 
@@ -284,6 +304,12 @@ export function EventosView() {
         onClose={() => setShowAuthGate(false)}
         title={t('events.joinNetworkToParticipate', { defaultValue: 'Únete a la Red para Participar' })}
         subtitle="Para inscribirte en eventos comunitarios y conectar con los guardianes del nodo, crea tu pasaporte o inicia sesión."
+      />
+
+      {/* Modal de Creación / Sembrado unificado */}
+      <CreateNewModal
+        isOpen={isCreateNewOpen}
+        onClose={() => setIsCreateNewOpen(false)}
       />
     </div>
   );

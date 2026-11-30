@@ -1,5 +1,5 @@
 # Reporte de Paridad de Claves i18n
 
-> Generado automáticamente el 2026-11-29T15:56:02.998Z
+> Generado automáticamente el 2026-11-30T11:55:56.246Z
 
 ✅ **Paridad completa del 100%.** No se encontraron claves faltantes entre ES y EN en ningún namespace.

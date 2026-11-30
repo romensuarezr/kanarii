@@ -15,6 +15,7 @@
     "spots": "plazas",
     "noEvents": "No hay eventos próximos en esta categoría",
     "createEvent": "Proponer evento",
+    "newEvent": "Nuevo Evento",
     "networkEvent": "Encuentro de Red",
     "calendarTitle": "Calendario Comunitario",
     "addEvent": "Añadir evento",
@@ -72,6 +73,7 @@
     "applySuccess": "¡Solicitud de estancia enviada con éxito!",
     "applyNote": "Tu pasaporte comunitario será compartido con los guardianes del nodo para valorar la sinergia.",
     "requestSent": "Solicitud Enviada",
+    "newResidency": "Nueva Residencia",
     "loginToApply": "Inicia Sesión para Solicitar Estancia"
   }
 }
